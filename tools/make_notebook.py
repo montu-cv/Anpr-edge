@@ -1,7 +1,8 @@
 """Write the Kaggle notebooks (kept as a script so they can be reviewed).
 
 ``train_kaggle.ipynb`` runs the whole training and evaluation;
-``check_kaggle.ipynb`` only runs the tests, the style checks and the vehicle score.
+``check_kaggle.ipynb`` only runs the tests, the style checks and the vehicle score;
+``video_kaggle.ipynb`` runs the video engine and measures how many cameras fit.
 """
 
 from __future__ import annotations
@@ -45,17 +46,21 @@ def find_dataset(slug):
     raise SystemExit(f'Add the public dataset {slug}: Add Input -> Datasets')
 
 """
-INPUTS = """CODE = Path('/tmp/code')
-for name, target in (('anpr_code', CODE), ('anpr_data', B)):
-    source = find_input(name); started = time.time()
-    print(name, '<-', source, copy_tree(source, target), 'files in',
-          round(time.time() - started), 's', flush=True)
-REAL = {key: find_dataset(slug) for key, slug in (
+REAL = """REAL = {key: find_dataset(slug) for key, slug in (
     ('suprabhosaha', 'indian-vehicle-number-plate-detection-dataset'),
     ('ankitbarai507', 'indian-vehicle-license-plates'),
     ('kp00011', 'indian-vehical-number-plate-ocr-labeled-dataset'))}
 print(REAL)
-
+"""
+INPUTS = (
+    """CODE = Path('/tmp/code')
+for name, target in (('anpr_code', CODE), ('anpr_data', B)):
+    source = find_input(name); started = time.time()
+    print(name, '<-', source, copy_tree(source, target), 'files in',
+          round(time.time() - started), 's', flush=True)
+"""
+    + REAL
+    + """
 def optional(find, name):
     try:
         return find(name)
@@ -70,6 +75,7 @@ LAYOUT_MODEL = optional(find_input, 'anpr_run2')
 HETRA = optional(find_dataset, 'iitmhetra')
 print('extra:', EXTRA, 'hetra:', HETRA)
 """
+)
 STAGE = """ENV = dict(os.environ, PYTHONPATH=str(CODE / 'src'), ANPR_FONT_DIR=str(CODE / 'fonts'),
            PYTHONUNBUFFERED='1')
 done = {}
@@ -281,6 +287,88 @@ print(done)""",
 ]
 
 
+# Two openly licensed street videos from Wikimedia Commons, as 25 fps H.264 like a camera's.
+VIDEO_CELLS = [
+    (
+        "markdown",
+        """# ANPR: video engine
+
+Tests and style checks, a clip with known plates, two real Indian street videos, and how
+many 25 fps cameras one GPU serves, with PyTorch and with TensorRT.
+**Input:** `anpr-code`, `anpr-models` and the three public Indian plate datasets.
+
+Videos (Wikimedia Commons): *Traffic in Hyderabad* by Oleg Yunakov, CC BY-SA 4.0;
+*Moving vehicles in Link road, Cuttack, Odisha* by Subhashish Panigrahi, CC BY-SA 3.0.""",
+    ),
+    (
+        "code",
+        HEAD + FINDERS + """CODE, MODELS = Path('/tmp/code'), Path('/tmp/code/models')
+for name, target in (('anpr_code', CODE), ('anpr_models', MODELS)):
+    print(name, '<-', copy_tree(find_input(name), target), 'files', flush=True)
+""" + REAL + STAGE,
+    ),
+    (
+        "code",
+        """R = WORK / 'results'
+stage('gpu', 'nvidia-smi', must=True)
+stage('install', f'{PY} -m pip install -q ultralytics onnx onnxslim onnxscript onnxruntime',
+      must=True)
+stage('tests', f'cd {CODE} && {PY} tools/run_tests.py')
+"""
+        + LINT
+        + """
+stage('indian_real', f'{PY} -m anpr.data.indian_real --bundle {B} ' + ' '.join(
+      f'--{key} {path}' for key, path in REAL.items()))
+KNOWN = f'{PY} -m anpr.video.known_clip --bundle {B}'
+stage('known_clip', f'{KNOWN} --out {R}/known_clip')
+# Every 12th photo: the short sample video of the demo page, small enough for the repository.
+stage('sample', f'{KNOWN} --out /tmp/sample --step 12 && cp /tmp/sample/summary.json '
+      f'{R}/sample.json && ffmpeg -y -loglevel error -i /tmp/sample/known_clip.mp4 -c:v libx264 '
+      f'-crf 23 -pix_fmt yuv420p {R}/known_plates.mp4 && ls -l {R}/known_plates.mp4')
+
+COMMONS = 'https://upload.wikimedia.org/wikipedia/commons'
+CLIPS = {
+    'hyderabad': f'{COMMONS}/transcoded/3/33/Traffic_in_Hyderabad.webm/'
+                 'Traffic_in_Hyderabad.webm.1080p.vp9.webm',
+    'cuttack': f'{COMMONS}/6/6d/Moving_vehicles_in_Link_road%2C_Cuttack%2C_Odisha.webm',
+}
+for name, url in CLIPS.items():
+    stage(f'get_{name}', f'curl -sSfL -A "Mozilla/5.0 research-script" -o /tmp/{name}.webm "{url}"'
+          f' && ffmpeg -y -loglevel error -i /tmp/{name}.webm -r 25 -an -c:v libx264 '
+          f'-preset veryfast -pix_fmt yuv420p /tmp/{name}.mp4 && ls -l /tmp/{name}.mp4')
+# The same videos with the COCO vehicle model and with the one fine-tuned on a single camera.
+for name, option in (('street', ''), ('street_hetra', f'--vehicles {MODELS}/vehicle_detector.pt')):
+    stage(name, f'{PY} -m anpr.video --input /tmp/hyderabad.mp4 /tmp/cuttack.mp4 '
+          f'--out {R}/{name} {option} && cd {R}/{name} && for v in hyderabad cuttack; do '
+          'ffmpeg -y -loglevel error -i $v.mp4 -vf fps=1/8 ${v}_%02d.jpg; done; rm *.mp4')
+stage('sample_video', f'{PY} -m anpr.video --input {R}/known_plates.mp4 --out {R}/sample_video')
+# The demo page, used through its web address with three cameras at once.
+stage('page', f'({PY} -m anpr.video.ui & echo $! > /tmp/ui.pid); {PY} {CODE}/tools/check_ui.py '
+      f'--video {R}/known_plates.mp4 --cameras 3; code=$?; kill $(cat /tmp/ui.pid); exit $code')""",
+    ),
+    (
+        "code",
+        """SPEED = f'{PY} -m anpr.video.speed --streams 1 2 4 6 8 10 12 16'
+for name in CLIPS:
+    stage(f'speed_{name}', f'{SPEED} --video /tmp/{name}.mp4 --out {R}/speed/{name}_pytorch.json')
+stage('install_tensorrt', f'{PY} -m pip install -q tensorrt')
+ENGINES = Path('/tmp/engines')
+shutil.copytree(MODELS, ENGINES, dirs_exist_ok=True)
+shutil.copy('/tmp/yolov8n.pt', ENGINES)  # downloaded by the stages above, which run in /tmp
+for name in ('yolov8n', 'plate_detector'):
+    stage(f'engine_{name}', f'yolo export model={ENGINES}/{name}.pt format=engine imgsz=640 '
+          'half=True dynamic=True batch=16 device=0')
+for name in CLIPS:
+    stage(f'speed_{name}_trt', f'{SPEED} --video /tmp/{name}.mp4 --out {R}/speed/{name}_trt.json '
+          f'--vehicles {ENGINES}/yolov8n.engine --plates {ENGINES}/plate_detector.engine')
+lines = [f'{k}: {"ok" if v else "FAILED"}' for k, v in done.items()]
+(R / 'stages.txt').write_text('\\n'.join(lines) + '\\n')
+shutil.make_archive(str(WORK / 'results'), 'zip', R)
+print(done)""",
+    ),
+]
+
+
 def write(cells_spec: list[tuple[str, str]], name: str) -> None:
     """Write one notebook into ``notebooks/``."""
     cells = []
@@ -310,9 +398,10 @@ def write(cells_spec: list[tuple[str, str]], name: str) -> None:
 
 
 def main() -> None:
-    """Write the training notebook and the short check notebook."""
+    """Write the training, check and video notebooks."""
     write(CELLS, "train_kaggle.ipynb")
     write(CHECK_CELLS, "check_kaggle.ipynb")
+    write(VIDEO_CELLS, "video_kaggle.ipynb")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,66 @@
+Open http://127.0.0.1:8000 (Ctrl+C to quit)
+known_plates_1     1.6s plate_read      AP05BY7799 
+known_plates_2     1.6s plate_read      AP05BY7799 
+known_plates_3     1.6s plate_read      AP05BY7799 
+known_plates_1     4.2s plate_read      CG07MA2529 
+known_plates_1     4.2s no_plate_read    no plate found on a vehicle close enough to read
+known_plates_1     4.2s no_plate_read    no plate found on a vehicle close enough to read
+known_plates_2     4.2s plate_read      CG07MA2529 
+known_plates_2     4.2s no_plate_read    no plate found on a vehicle close enough to read
+known_plates_2     4.2s no_plate_read    no plate found on a vehicle close enough to read
+known_plates_3     4.2s plate_read      CG07MA2529 
+known_plates_3     4.2s no_plate_read    no plate found on a vehicle close enough to read
+known_plates_3     4.2s no_plate_read    no plate found on a vehicle close enough to read
+known_plates_1     6.8s needs_review    HP096796 frames disagree
+known_plates_2     6.8s needs_review    HP096796 frames disagree
+known_plates_3     6.8s needs_review    HP096796 frames disagree
+known_plates_1     9.4s plate_read      KL04AL4405 
+known_plates_2     9.4s plate_read      KL04AL4405 
+known_plates_3     9.4s plate_read      KL04AL4405 
+known_plates_1    12.0s needs_review    MH01AU005 frames disagree
+known_plates_2    12.0s needs_review    MH01AU005 frames disagree
+known_plates_3    12.0s needs_review    MH01AU005 frames disagree
+known_plates_1    19.6s needs_review    MH01AU0053 frames disagree
+known_plates_2    19.6s needs_review    MH01AU0053 frames disagree
+known_plates_3    19.6s needs_review    MH01AU0053 frames disagree
+known_plates_1    22.2s plate_read      MH01DB1477 
+known_plates_2    22.2s plate_read      MH01DB1477 
+known_plates_3    22.2s plate_read      MH01DB1477 
+known_plates_1    24.8s needs_review    MH04HM4154 frames disagree
+known_plates_2    24.8s needs_review    MH04HM4154 frames disagree
+known_plates_3    24.8s needs_review    MH04HM4154 frames disagree
+known_plates_1    27.4s needs_review    12DF14 frames disagree
+known_plates_2    27.4s needs_review    12DF14 frames disagree
+known_plates_3    27.4s needs_review    12DF14 frames disagree
+known_plates_1    30.0s plate_read      MH20CS1941 
+known_plates_2    30.0s plate_read      MH20CS1941 
+known_plates_3    30.0s plate_read      MH20CS1941 
+known_plates_1    32.6s needs_review    MH48AW0001 frames disagree
+known_plates_2    32.6s needs_review    MH48AW0001 frames disagree
+known_plates_3    32.6s needs_review    MH48AW0001 frames disagree
+known_plates_1    35.2s plate_read      PY05A8339 
+known_plates_2    35.2s plate_read      PY05A8339 
+known_plates_3    35.2s plate_read      PY05A8339 
+known_plates_1    37.8s needs_review    UP14AF3804 frames disagree
+known_plates_2    37.8s needs_review    UP14AF3804 frames disagree
+known_plates_3    37.8s needs_review    UP14AF3804 frames disagree
+{
+  "status": "done",
+  "error": "",
+  "seconds": 30.5,
+  "cameras": {
+    "known_plates_1": {
+      "frames": 970,
+      "fps": 31.8
+    },
+    "known_plates_2": {
+      "frames": 970,
+      "fps": 31.8
+    },
+    "known_plates_3": {
+      "frames": 970,
+      "fps": 31.8
+    }
+  }
+}
+45 events, plates read: AP05BY7799, AP05BY7799, AP05BY7799, CG07MA2529, CG07MA2529, CG07MA2529, KL04AL4405, KL04AL4405, KL04AL4405, MH01DB1477, MH01DB1477, MH01DB1477, MH20CS1941, MH20CS1941, MH20CS1941, PY05A8339, PY05A8339, PY05A8339

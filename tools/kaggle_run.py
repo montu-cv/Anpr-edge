@@ -5,7 +5,8 @@ Standard library and curl only. The API key is read from a private file
 
     python3 tools/kaggle_run.py upload data/kaggle_upload/anpr_code.zip anpr-code
     python3 tools/kaggle_run.py push | status | output
-    python3 tools/kaggle_run.py push --check   # tests, style and vehicle score only
+    python3 tools/kaggle_run.py push --run check   # tests, style and vehicle score only
+    python3 tools/kaggle_run.py push --run video   # the video engine and its speed
 """
 
 from __future__ import annotations
@@ -21,7 +22,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 API = "https://www.kaggle.com/api/v1"
-KERNEL = "anpr-train"
 PUBLIC_DATA = (  # real Indian plates, see anpr.data.indian_real
     "suprabhosaha/indian-vehicle-number-plate-detection-dataset",
     "ankitbarai507/indian-vehicle-license-plates",
@@ -29,7 +29,7 @@ PUBLIC_DATA = (  # real Indian plates, see anpr.data.indian_real
     "deepak242424/iitmhetra",  # vehicles on Indian CCTV, see anpr.train.vehicles
 )
 OPTIONAL_PRIVATE = ("anpr-extra", "anpr-run2")  # attached only once uploaded
-CHECK_KERNEL = "anpr-check"  # notebooks/check_kaggle.ipynb, a separate private notebook
+RUNS = ("train", "check", "video")  # private notebook anpr-<run>, from <run>_kaggle.ipynb
 
 
 def key() -> str:
@@ -139,14 +139,14 @@ def upload(path: Path, slug: str, title: str) -> int:
     return 1 if failed else 0
 
 
-def push(check: bool = False) -> int:
-    """Start a private GPU run of the training notebook, or of the short check notebook."""
+def push(run: str = "train") -> int:
+    """Start a private GPU run of one of the notebooks."""
     owner = username()
-    if check:
-        kernel, notebook = CHECK_KERNEL, "check_kaggle.ipynb"
+    if run == "check":
         sources = [f"{owner}/anpr-code", f"{owner}/anpr-run3", "deepak242424/iitmhetra"]
+    elif run == "video":
+        sources = [f"{owner}/anpr-code", f"{owner}/anpr-models", *PUBLIC_DATA[:3]]
     else:
-        kernel, notebook = KERNEL, "train_kaggle.ipynb"
         extra = [
             f"{owner}/{slug}"
             for slug in OPTIONAL_PRIVATE
@@ -154,7 +154,8 @@ def push(check: bool = False) -> int:
         ]
         print("optional datasets attached:", extra or "none")
         sources = [f"{owner}/anpr-data", f"{owner}/anpr-code", *extra, *PUBLIC_DATA]
-    text = (ROOT / "notebooks" / notebook).read_text("utf-8")
+    kernel = f"anpr-{run}"
+    text = (ROOT / "notebooks" / f"{run}_kaggle.ipynb").read_text("utf-8")
     status, reply = call(
         "POST",
         "kernels/push",
@@ -193,18 +194,18 @@ def main() -> int:
     ready.add_argument("slug")
     for name in ("push", "status", "output"):
         commands.add_parser(name).add_argument(
-            "--check", action="store_true", help="the short check notebook (anpr-check)"
+            "--run", choices=RUNS, default="train", help="which notebook"
         )
     args = parser.parse_args()
     if args.command == "upload":
         return upload(args.path, args.slug, args.slug)
     if args.command == "push":
-        return push(args.check)
+        return push(args.run)
     owner = username()
     if args.command == "dataset-status":
         print(*call("GET", f"datasets/status/{owner}/{args.slug}"))
         return 0
-    query = f"userName={owner}&kernelSlug={CHECK_KERNEL if args.check else KERNEL}"
+    query = f"userName={owner}&kernelSlug=anpr-{args.run}"
     print(*call("GET", f"kernels/{args.command}?{query}"))
     return 0
 

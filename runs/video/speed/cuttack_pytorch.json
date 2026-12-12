@@ -1,0 +1,235 @@
+{
+  "device": "Tesla T4",
+  "cpu_threads": 4,
+  "detectors": [
+    "yolov8n.pt",
+    "plate_detector.pt"
+  ],
+  "frame_size": [
+    1080,
+    606
+  ],
+  "camera_fps": 25.0,
+  "cameras_in_memory": 8,
+  "cameras_from_file": 6,
+  "in_memory": [
+    {
+      "streams": 1,
+      "fps_total": 57.9,
+      "fps_per_camera": 57.9,
+      "step_ms_median": 17.1,
+      "step_ms_p95": 18.2,
+      "ms_per_frame": {
+        "find_vehicles": 8.55,
+        "find_plates": 8.61,
+        "crop_and_read": 0.01,
+        "track": 0.09
+      }
+    },
+    {
+      "streams": 2,
+      "fps_total": 102.8,
+      "fps_per_camera": 51.4,
+      "step_ms_median": 19.1,
+      "step_ms_p95": 20.8,
+      "ms_per_frame": {
+        "find_vehicles": 4.87,
+        "find_plates": 4.78,
+        "crop_and_read": 0.01,
+        "track": 0.08
+      }
+    },
+    {
+      "streams": 4,
+      "fps_total": 147.7,
+      "fps_per_camera": 36.9,
+      "step_ms_median": 27.0,
+      "step_ms_p95": 28.1,
+      "ms_per_frame": {
+        "find_vehicles": 3.4,
+        "find_plates": 3.3,
+        "crop_and_read": 0.0,
+        "track": 0.07
+      }
+    },
+    {
+      "streams": 6,
+      "fps_total": 194.0,
+      "fps_per_camera": 32.3,
+      "step_ms_median": 30.7,
+      "step_ms_p95": 31.9,
+      "ms_per_frame": {
+        "find_vehicles": 2.66,
+        "find_plates": 2.42,
+        "crop_and_read": 0.0,
+        "track": 0.07
+      }
+    },
+    {
+      "streams": 8,
+      "fps_total": 207.5,
+      "fps_per_camera": 25.9,
+      "step_ms_median": 38.7,
+      "step_ms_p95": 40.0,
+      "ms_per_frame": {
+        "find_vehicles": 2.49,
+        "find_plates": 2.26,
+        "crop_and_read": 0.0,
+        "track": 0.06
+      }
+    },
+    {
+      "streams": 10,
+      "fps_total": 216.1,
+      "fps_per_camera": 21.6,
+      "step_ms_median": 46.1,
+      "step_ms_p95": 48.4,
+      "ms_per_frame": {
+        "find_vehicles": 2.39,
+        "find_plates": 2.17,
+        "crop_and_read": 0.0,
+        "track": 0.07
+      }
+    },
+    {
+      "streams": 12,
+      "fps_total": 214.5,
+      "fps_per_camera": 17.9,
+      "step_ms_median": 55.8,
+      "step_ms_p95": 57.2,
+      "ms_per_frame": {
+        "find_vehicles": 2.41,
+        "find_plates": 2.19,
+        "crop_and_read": 0.0,
+        "track": 0.06
+      }
+    },
+    {
+      "streams": 16,
+      "fps_total": 222.6,
+      "fps_per_camera": 13.9,
+      "step_ms_median": 71.7,
+      "step_ms_p95": 73.9,
+      "ms_per_frame": {
+        "find_vehicles": 2.31,
+        "find_plates": 2.11,
+        "crop_and_read": 0.0,
+        "track": 0.07
+      }
+    }
+  ],
+  "from_file": [
+    {
+      "streams": 1,
+      "cameras": 1,
+      "frames": 150,
+      "seconds": 2.7,
+      "fps_total": 55.6,
+      "ms_per_frame": {
+        "wait_for_video": 0.14,
+        "find_vehicles": 9.09,
+        "find_plates": 8.67,
+        "crop_and_read": 0.01,
+        "track": 0.08
+      }
+    },
+    {
+      "streams": 2,
+      "cameras": 2,
+      "frames": 300,
+      "seconds": 3.29,
+      "fps_total": 91.2,
+      "ms_per_frame": {
+        "wait_for_video": 0.09,
+        "find_vehicles": 5.85,
+        "find_plates": 4.94,
+        "crop_and_read": 0.01,
+        "track": 0.07
+      }
+    },
+    {
+      "streams": 4,
+      "cameras": 4,
+      "frames": 600,
+      "seconds": 4.06,
+      "fps_total": 147.9,
+      "ms_per_frame": {
+        "wait_for_video": 0.06,
+        "find_vehicles": 3.84,
+        "find_plates": 2.79,
+        "crop_and_read": 0.0,
+        "track": 0.07
+      }
+    },
+    {
+      "streams": 6,
+      "cameras": 6,
+      "frames": 900,
+      "seconds": 4.82,
+      "fps_total": 186.7,
+      "ms_per_frame": {
+        "wait_for_video": 0.07,
+        "find_vehicles": 3.24,
+        "find_plates": 1.98,
+        "crop_and_read": 0.0,
+        "track": 0.06
+      }
+    },
+    {
+      "streams": 8,
+      "cameras": 8,
+      "frames": 1200,
+      "seconds": 6.03,
+      "fps_total": 199.1,
+      "ms_per_frame": {
+        "wait_for_video": 0.05,
+        "find_vehicles": 3.11,
+        "find_plates": 1.79,
+        "crop_and_read": 0.0,
+        "track": 0.06
+      }
+    },
+    {
+      "streams": 10,
+      "cameras": 10,
+      "frames": 1500,
+      "seconds": 7.62,
+      "fps_total": 196.8,
+      "ms_per_frame": {
+        "wait_for_video": 0.05,
+        "find_vehicles": 3.2,
+        "find_plates": 1.78,
+        "crop_and_read": 0.0,
+        "track": 0.06
+      }
+    },
+    {
+      "streams": 12,
+      "cameras": 12,
+      "frames": 1800,
+      "seconds": 9.19,
+      "fps_total": 195.9,
+      "ms_per_frame": {
+        "wait_for_video": 0.06,
+        "find_vehicles": 3.19,
+        "find_plates": 1.79,
+        "crop_and_read": 0.0,
+        "track": 0.06
+      }
+    },
+    {
+      "streams": 16,
+      "cameras": 16,
+      "frames": 2400,
+      "seconds": 12.51,
+      "fps_total": 191.9,
+      "ms_per_frame": {
+        "wait_for_video": 0.04,
+        "find_vehicles": 3.3,
+        "find_plates": 1.81,
+        "crop_and_read": 0.0,
+        "track": 0.06
+      }
+    }
+  ]
+}

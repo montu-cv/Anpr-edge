@@ -23,6 +23,12 @@ derivatives. Its aggregate scores remain.
 `run3_check` is the short check run on the final code: unit tests, ruff, black
 and pylint, and the vehicle test score of run 3's weights (`run3/vehicles/summary.json`).
 
+`video` is the run of `notebooks/video_kaggle.ipynb` (report §6.6 and §7.4): the
+known-plates clip (`summary.json`, `vehicles.csv`), the short sample (`sample.json`),
+event counts on the two street videos with both vehicle detectors (`street.json`),
+cameras per GPU (`speed/`) and the test of the web page (`logs/page.log`, without
+the library's repeated warnings). The street pictures are left out: they show people.
+
 The tables in `docs/results.md` are rebuilt from these folders:
 
 ```bash

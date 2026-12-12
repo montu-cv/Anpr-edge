@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANPR video check</title>
+<style>
+:root {
+  --bg: #f4f5f3; --panel: #fff; --ink: #1c2321; --soft: #5b6662; --line: #d9dedb;
+  --accent: #0b5d4e; --on-accent: #fff; --ok: #17663a; --warn: #8a5300; --bad: #a3271f; --list: #5a36a3;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121615; --panel: #1b211f; --ink: #e7ecea; --soft: #9daaa5; --line: #313a37;
+    --accent: #5cc4ae; --on-accent: #0c1513; --ok: #6fd197; --warn: #f0b45c; --bad: #f58d84; --list: #b9a0f5;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+main { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 16px; margin: 28px 0 10px; }
+p { margin: 4px 0; color: var(--soft); max-width: 70ch; }
+.bar { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; margin-top: 18px;
+  padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+label { display: grid; gap: 4px; font-size: 13px; color: var(--soft); }
+input, select, button { font: inherit; color: var(--ink); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; min-height: 38px; }
+button { cursor: pointer; }
+button.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#status { margin: 14px 0 0; min-height: 1.5em; color: var(--ink); }
+#status.bad { color: var(--bad); }
+#cameras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+figure img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #0b0d0c; }
+figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; font-size: 14px; }
+figcaption b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+figcaption span { color: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; min-width: 760px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: 13px; color: var(--soft); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td.num, td.plate, td.word { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.plate { font-weight: 600; letter-spacing: .04em; }
+td img { display: block; width: 96px; height: 64px; object-fit: cover; border-radius: 4px; }
+.kind { font-weight: 600; white-space: nowrap; }
+.plate_read { color: var(--ok); } .needs_review { color: var(--warn); }
+.no_plate_read { color: var(--bad); } .watchlist_match { color: var(--list); }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>ANPR video check</h1>
+  <p>Add up to four videos, one per camera, and press Start. Each vehicle gives one event once it
+    has left the picture.</p>
+
+  <div class="bar">
+    <label>Videos <input id="files" type="file" accept="video/*,.mkv,.avi" multiple></label>
+    <button id="sample" hidden>Use the sample video</button>
+    <label>Watchlist <input id="watchlist" placeholder="MH12AB1234, DL3CAB1234" size="26"></label>
+    <label>Frames <select id="every">
+      <option value="1">Every frame</option>
+      <option value="2">Every 2nd (faster)</option>
+      <option value="5">Every 5th (fastest)</option>
+    </select></label>
+    <button id="start" class="main">Start</button>
+    <button id="stop">Stop</button>
+    <button id="clear">Clear</button>
+  </div>
+  <p id="status" role="status"></p>
+
+  <h2 id="cameras-title" hidden>Cameras</h2>
+  <div id="cameras"></div>
+
+  <div class="head">
+    <h2>Events <span id="counts"></span></h2>
+    <a id="csv" href="/events.csv" download="events.csv" hidden>Download CSV</a>
+  </div>
+  <div class="wrap">
+    <table>
+      <thead><tr><th>Picture</th><th>Event</th><th>Plate</th><th>Camera</th><th>Seen</th>
+        <th>Vehicle</th><th>Agreement</th><th>Why</th></tr></thead>
+      <tbody id="events"><tr><td colspan="8">No events yet.</td></tr></tbody>
+    </table>
+  </div>
+  <p style="margin-top: 12px">“No plate read” means a vehicle came close and no plate was found. It can be a missed read,
+    so check the picture.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const NAMES = { plate_read: "Plate read", needs_review: "Needs review",
+  no_plate_read: "No plate read", watchlist_match: "Watchlist match" };
+const WORDS = { idle: "", loading: "Loading the models…", running: "Running", done: "Finished",
+  failed: "The run failed" };
+let run = -1, shown = 0, counts = {}, uploading = "", problem = "";
+
+async function send(path, body) {
+  const reply = await fetch(path, { method: "POST", headers: { "X-ANPR": "1" }, body });
+  const answer = await reply.json();
+  if (!reply.ok) throw new Error(answer.error);
+}
+
+async function act(work) {
+  problem = "";
+  try { await work(); } catch (error) { problem = error.message; }
+  uploading = "";
+  await refresh();
+}
+
+$("files").onchange = () => act(async () => {
+  for (const file of [...$("files").files]) {
+    uploading = `Adding ${file.name}…`;
+    $("status").textContent = uploading;
+    await send("/videos?name=" + encodeURIComponent(file.name), file);
+  }
+}).finally(() => { $("files").value = ""; });
+$("sample").onclick = () => act(() => send("/sample"));
+$("start").onclick = () => act(() => send("/start",
+  JSON.stringify({ every: $("every").value, watchlist: $("watchlist").value })));
+$("stop").onclick = () => act(() => send("/stop"));
+$("clear").onclick = () => act(() => send("/clear"));
+
+function cell(row, text, style) {
+  const td = row.insertCell();
+  if (style) td.className = style;
+  td.textContent = text;
+  return td;
+}
+
+function addEvent(event) {
+  const row = $("events").insertRow(0);
+  const picture = cell(row, "");
+  if (event.picture) {
+    const link = document.createElement("a"), image = document.createElement("img");
+    link.href = image.src = "/" + event.picture.split("/").map(encodeURIComponent).join("/");
+    link.target = "_blank";
+    image.alt = "Picture of the vehicle";
+    link.append(image);
+    picture.append(link);
+  }
+  cell(row, NAMES[event.kind], "kind " + event.kind);
+  cell(row, event.plate || "–", "plate");
+  cell(row, event.camera);
+  cell(row, `${event.start.toFixed(1)}–${event.end.toFixed(1)} s`, "num");
+  cell(row, event.vehicle.replace("_", "-"), "word");
+  cell(row, event.plate ? Math.round(100 * event.agreement) + "%" : "–", "num");
+  cell(row, event.reason);
+  counts[event.kind] = (counts[event.kind] || 0) + 1;
+}
+
+function showCameras(state) {
+  const box = $("cameras");
+  const names = Object.keys(state.cameras);
+  $("cameras-title").hidden = !names.length;
+  for (const name of names) {
+    let tile = [...box.children].find(f => f.dataset.name === name);
+    if (!tile) {
+      tile = document.createElement("figure");
+      tile.dataset.name = name;
+      const image = document.createElement("img"), caption = document.createElement("figcaption");
+      image.alt = "Latest picture from " + name;
+      caption.append(document.createElement("b"), document.createElement("span"));
+      caption.firstChild.textContent = name;
+      tile.append(image, caption);
+      box.append(tile);
+    }
+    const { frames, fps } = state.cameras[name];
+    tile.querySelector("span").textContent = `${fps} fps · ${frames} frames`;
+    if (state.status === "running" || !tile.dataset.last)
+      tile.querySelector("img").src = `/frame?camera=${encodeURIComponent(name)}&t=${Date.now()}`;
+    if (state.status !== "running") tile.dataset.last = "1";
+  }
+}
+
+async function refresh() {
+  let state;
+  try {
+    state = await (await fetch("/state?after=" + shown)).json();
+    if (state.run !== run || (state.status === "idle" && shown)) {
+      run = state.run; shown = 0; counts = {};
+      $("cameras").textContent = "";
+      $("events").innerHTML = '<tr><td colspan="8">No events yet.</td></tr>';
+      state = await (await fetch("/state?after=0")).json();
+    }
+  } catch { $("status").textContent = "The server is not answering."; return; }
+  if (state.events.length && !shown) $("events").textContent = "";
+  state.events.forEach(addEvent);
+  shown += state.events.length;
+  showCameras(state);
+  const busy = state.status === "loading" || state.status === "running";
+  const videos = state.videos.length ? "Videos: " + state.videos.join(", ") : "No videos added yet.";
+  const total = Object.values(state.cameras).reduce((sum, c) => sum + c.fps, 0);
+  const progress = WORDS[state.status] + (total ? ` · ${total.toFixed(0)} fps over all cameras` : "");
+  const failed = problem || (state.status === "failed" ? `The run failed: ${state.error}` : "");
+  $("status").textContent = uploading || failed || [progress, videos].filter(Boolean).join(" · ");
+  $("status").className = failed && !uploading ? "bad" : "";
+  $("counts").textContent = shown ? "· " + Object.entries(counts)
+    .map(([kind, n]) => `${n} ${NAMES[kind].toLowerCase()}`).join(", ") : "";
+  $("sample").hidden = !state.sample;
+  $("csv").hidden = !shown;
+  $("start").disabled = busy || !state.videos.length;
+  $("stop").disabled = !busy;
+  for (const id of ["files", "sample", "clear", "every", "watchlist"]) $(id).disabled = busy;
+}
+
+(async function loop() { await refresh(); setTimeout(loop, 500); })();
+</script>
+</body>
+</html>

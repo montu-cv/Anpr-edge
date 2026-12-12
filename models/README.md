@@ -6,7 +6,7 @@
 | `plate_detector.onnx` | the same, ONNX opset 17, for TensorRT (`tools/orin_bench.sh`) | `images` 1×3×640×640 |
 | `reader.pt` | CNN+CTC plate reader (`anpr.models.PlateRecognizer`, 1.66 M parameters) | 1×32×256 grey crop → 64 steps × 37 classes |
 | `reader.onnx` | the same, ONNX, dynamic batch, for TensorRT | `image` N×1×32×256 → `logits` N×64×37 |
-| `vehicle_detector.pt` | YOLOv8n fine-tuned on IITM-HeTra: car, two-wheeler, three-wheeler, bus | 640 px frame → boxes |
+| `vehicle_detector.pt` | **Experiment, not used by the pipeline.** YOLOv8n fine-tuned on IITM-HeTra: car, two-wheeler, three-wheeler, bus. It fails on cameras other than the one it learned from ([report, §6.5](../docs/report.md#65-vehicle-detector-on-indian-cctv)); the pipeline uses the COCO `yolov8n.pt`, which Ultralytics downloads | 640 px frame → boxes |
 
 Test results are in [`docs/results.md`](../docs/results.md). Training logs and
 metric files are in [`runs/run3/`](../runs/run3).

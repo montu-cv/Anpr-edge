@@ -74,6 +74,15 @@ def box_of(corners) -> tuple[float, float, float, float]:
     return (min(xs), min(ys), max(xs), max(ys))
 
 
+def usable_corners(points, box) -> list[tuple[float, float]]:
+    """The predicted corners, or the box's own when Ultralytics zeroed a doubtful one."""
+    corners = [tuple(p) for p in points]
+    if (0.0, 0.0) in corners:
+        x1, y1, x2, y2 = box
+        corners = [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]
+    return corners
+
+
 class Reader:
     """The trained recognizer: rectified crops in, texts out."""
 
@@ -84,10 +93,16 @@ class Reader:
         self.model = PlateRecognizer(width=state["width"]).to(device).eval()
         self.model.load_state_dict(state["model"])
 
-    @torch.no_grad()
     def read(self, crops: list[Image.Image], layouts: list[str | None]) -> list[str]:
         """Texts for ``crops``; a ``None`` layout is guessed from the crop shape."""
-        texts: list[str] = []
+        return [text for text, _ in self.read_scored(crops, layouts)]
+
+    @torch.no_grad()
+    def read_scored(
+        self, crops: list[Image.Image], layouts: list[str | None]
+    ) -> list[tuple[str, float]]:
+        """Text and confidence (product of the best step probabilities) per crop."""
+        scored: list[tuple[str, float]] = []
         for start in range(0, len(crops), 256):
             chunk = [
                 prepare(c, k)
@@ -103,8 +118,10 @@ class Reader:
                     for c in chunk
                 ]
             )
-            texts += greedy_texts(self.model(batch.to(self.device).float() / 255.0))
-        return texts
+            logits = self.model(batch.to(self.device).float() / 255.0)
+            best = logits.float().log_softmax(dim=2).amax(dim=2).sum(dim=1).exp()
+            scored += zip(greedy_texts(logits), best.tolist(), strict=True)
+        return scored
 
 
 def load_rgb(path: str) -> Image.Image:
@@ -218,10 +235,7 @@ def run_set(
         ):
             detections.append(Detection(path, score, tuple(box)))
             if score >= conf:
-                corners = [tuple(p) for p in points]
-                if (0.0, 0.0) in corners:  # Ultralytics zeroes corners it doubts
-                    x1, y1, x2, y2 = box
-                    corners = [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]
+                corners = usable_corners(points, box)
                 layout = LAYOUTS[int(kind)]
                 found.append((score, tuple(box), corners, layout))
                 layouts.append(layout)

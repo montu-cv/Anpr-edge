@@ -57,8 +57,17 @@ def main() -> int:
         default=None,
         help="pack only this vehicle detector (best.pt), to score it without retraining",
     )
+    parser.add_argument(
+        "--models",
+        action="store_true",
+        help="pack only the submitted checkpoints (models/*.pt), for the video run",
+    )
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.models:
+        models = [(p, p.name) for p in sorted((ROOT / "models").glob("*.pt"))]
+        pack(args.out / "anpr_models.zip", "anpr_models.marker", models, zipfile.ZIP_STORED)
+        return 0
     if args.extra is not None:
         extra = [
             (p, str(p.relative_to(args.extra)))
@@ -88,6 +97,8 @@ def main() -> int:
         for folder in ("src", "tests", "tools")
         for p in sorted((ROOT / folder).rglob("*.py"))
     ]
+    page = ROOT / "src" / "anpr" / "video" / "ui.html"
+    code.append((page, str(page.relative_to(ROOT))))
     code.append((ROOT / "pyproject.toml", "pyproject.toml"))
     code += [(p, str(p.relative_to(ROOT))) for p in sorted((ROOT / "configs").glob("*.tsv"))]
     code += [(p, f"fonts/{p.name}") for p in find_fonts()]

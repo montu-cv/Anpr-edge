@@ -31,7 +31,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose build
+      - run: docker compose build eda
       - name: Run on a fresh clone, with no data and no settings
         run: |
           rm -f reports/eda-fixture.*
@@ -44,3 +44,15 @@ jobs:
         with:
           name: eda-report
           path: reports/eda-fixture.html
+
+  video-page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build demo
+      - run: docker compose up -d demo
+      - name: Add the sample video, press Start, expect plates
+        run: python3 tools/check_ui.py --video samples/known_plates.mp4 --every 5
+      - if: failure()
+        run: docker compose logs demo

@@ -1,0 +1,33 @@
+{
+  "vehicles": 13,
+  "single_frames_right": 0.4128,
+  "vehicles_right": 0.5385,
+  "vehicles_right_95": [
+    0.2914,
+    0.7679
+  ],
+  "accepted": 6,
+  "accepted_right": 0.8333,
+  "accepted_right_95": [
+    0.4365,
+    0.9699
+  ],
+  "events": {
+    "plate_read": 6,
+    "needs_review": 7
+  },
+  "extra_events": 2,
+  "speed": {
+    "cameras": 1,
+    "frames": 970,
+    "seconds": 21.07,
+    "fps_total": 46.0,
+    "ms_per_frame": {
+      "wait_for_video": 0.05,
+      "find_vehicles": 10.78,
+      "find_plates": 9.18,
+      "crop_and_read": 1.62,
+      "track": 0.09
+    }
+  }
+}

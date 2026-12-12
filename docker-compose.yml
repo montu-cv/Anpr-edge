@@ -2,6 +2,7 @@
 #                                       (fetch them with tools/get_data.sh), or on a
 #                                       generated fixture when ./data holds none
 # docker compose run --rm eda-smoke  -> report on the generated 20-image fixture only
+# docker compose up demo             -> the video page on http://127.0.0.1:8000 (CPU, slow)
 # Reports land in ./reports and belong to whoever owns that folder.
 x-eda: &eda-base
   build:
@@ -22,3 +23,11 @@ services:
       DATA: /no-dataset  # so docker/eda.sh reports on the fixture
     volumes:
       - ./reports:/reports
+
+  demo:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.demo
+    image: anpr-edge-demo
+    ports:
+      - "127.0.0.1:${DEMO_PORT:-8000}:8000"  # this machine only

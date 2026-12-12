@@ -34,8 +34,11 @@ max-line-length = 100
 disable = ["C0103", "R0902", "R0903", "R0911", "R0912", "R0913", "R0914", "R0915", "R0917"]
 
 [tool.pylint.typecheck]
-# Pillow 10 creates these constants at import time, so pylint cannot see them.
-generated-members = ["Image\\.(BILINEAR|BICUBIC|LANCZOS|NEAREST|QUAD|PERSPECTIVE)"]
+# Pillow's constants and OpenCV's functions are created at import time: pylint cannot see them.
+generated-members = [
+    "Image\\.(BILINEAR|BICUBIC|LANCZOS|NEAREST|QUAD|PERSPECTIVE)",
+    "cv2\\..*",
+]
 
 [tool.pylint.similarities]
 min-similarity-lines = 8  # argparse endings are alike in every script

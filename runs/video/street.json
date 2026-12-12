@@ -1,0 +1,62 @@
+{
+  "yolov8n.pt (COCO)": {
+    "events": {
+      "needs_review": 19,
+      "no_plate_read": 57
+    },
+    "vehicles": {
+      "two_wheeler": 42,
+      "car": 23,
+      "bus": 3,
+      "truck": 6,
+      "unknown": 2
+    },
+    "speed": {
+      "cameras": 2,
+      "frames": 4752,
+      "seconds": 108.61,
+      "fps_total": 43.8,
+      "ms_per_frame": {
+        "wait_for_video": 0.04,
+        "find_vehicles": 8.54,
+        "find_plates": 6.84,
+        "crop_and_read": 0.15,
+        "track": 0.12,
+        "draw_and_save": 7.12
+      },
+      "events": {
+        "needs_review": 19,
+        "no_plate_read": 57
+      }
+    }
+  },
+  "vehicle_detector.pt (fine-tuned)": {
+    "events": {
+      "needs_review": 17,
+      "no_plate_read": 25
+    },
+    "vehicles": {
+      "unknown": 9,
+      "three_wheeler": 4,
+      "bus": 29
+    },
+    "speed": {
+      "cameras": 2,
+      "frames": 4752,
+      "seconds": 104.98,
+      "fps_total": 45.3,
+      "ms_per_frame": {
+        "wait_for_video": 0.04,
+        "find_vehicles": 8.29,
+        "find_plates": 6.81,
+        "crop_and_read": 0.15,
+        "track": 0.04,
+        "draw_and_save": 6.73
+      },
+      "events": {
+        "needs_review": 17,
+        "no_plate_read": 25
+      }
+    }
+  }
+}

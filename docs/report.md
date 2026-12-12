@@ -11,7 +11,7 @@ real board.
 
 **Summary (run 3, the submitted model).**
 
-- **Pipeline:** YOLOv8n fine-tuned on Indian CCTV for vehicles; YOLOv8n-pose for plates (4 corners plus
+- **Pipeline:** COCO YOLOv8n for vehicles; YOLOv8n-pose for plates (4 corners plus
   a one-row/two-row class); a perspective crop from the full-resolution frame; our
   own CNN+CTC reader (1.66 M parameters, 6.6 MB); Indian format correction; and a
   PaddleOCR fallback for reads that fit no Indian format.
@@ -23,8 +23,14 @@ real board.
   76.9% of plates found, 40% read when given. This is the hardest and smallest set,
   so the intervals are wide.
 - **CCPD:** 96.9% of plates found, 72.3% read, 67.6% end to end.
-- **Vehicles on Indian CCTV (IITM-HeTra test frames):** the fine-tuned detector
-  reaches mean AP50 0.967, against 0.290 for COCO YOLOv8n (§6.5).
+- **Vehicles:** our fine-tuned detector reaches mean AP50 0.967 on test frames from
+  the camera it learned from (COCO YOLOv8n: 0.290), but failed on two street
+  videos from other cities. It is **not** used; the pipeline keeps the COCO model
+  (§6.5, §6.6).
+- **Video:** voting over a vehicle's frames reads 74.0% of clips right, against
+  54.1% of single frames, and 97.9% of the plates the engine accepts by itself are
+  right (simulated motion, §6.6). On a T4 the whole pipeline runs 10 cameras of
+  1080p at 25 fps from decoded frames; 8 is the number to plan with (§7.4).
 - **Indian plates pasted on real photos:** 100% read when the plate is given,
   including all 472 two-row plates.
 - **Speed, on a T4 with TensorRT FP16:**
@@ -62,7 +68,7 @@ design:
 ## 2. Pipeline
 
 ```
-frame ─► vehicle detector (YOLOv8n, HeTra) ──────────────┐
+frame ─► vehicle detector (YOLOv8n, COCO) ───────────────┐
    └───► plate detector (YOLOv8n-pose, 640 px) ──► 4 corners + layout (one_row / two_row)
                     │                                     │
                     ▼                                     ▼
@@ -78,7 +84,7 @@ frame ─► vehicle detector (YOLOv8n, HeTra) ───────────
 
 | Stage | Model | Why this one |
 |---|---|---|
-| Vehicle detection | YOLOv8n, fine-tuned on Indian CCTV (IITM-HeTra) from COCO weights | 3.2 M parameters; the same toolchain as the plate model. The fine-tune adds auto-rickshaws and Indian traffic: mean AP50 0.967 vs 0.290 for the COCO model (§6.5). The COCO model stays the fallback for trucks, which HeTra does not label. |
+| Vehicle detection | YOLOv8n, COCO weights | 3.2 M parameters; the same toolchain as the plate model. It learned from many scenes, so it carries over to new cameras, and it knows trucks. It has no auto-rickshaw class. Our fine-tune on Indian CCTV adds one, but only works on the camera it learned from (§6.5, §6.6). |
 | Plate detection | YOLOv8n-pose, 2 classes + 4 corner keypoints | Corners give a perspective-correct crop (rotated and tilted plates); the class gives the layout, which a shape rule gets wrong (§5.2). Same backbone as the vehicle model, so one TensorRT toolchain. |
 | Reading | Own all-convolution CTC network, 1.66 M parameters, 6.6 MB ONNX | No recurrent layer: TensorRT builds it in FP16/INT8 with no plugins, and a batch of plates costs barely more than one. One network reads both layouts because two-row plates are unfolded into one row first. |
 | Post-processing | Position-aware Indian format correction | Fixes `0/O`, `1/I`, `8/B` only where the format says letter or digit; never drops a read, flags `ambiguous` instead. |
@@ -270,7 +276,7 @@ questions:
 |---|---|---|
 | `ccpd` | 1,200 (200 per condition) + 200 empty photos | real photos, real plates; only the 6 Latin characters are scored (the Chinese province glyph is not in an Indian alphabet) |
 | `indian_semi` | 1,158 (686 one-row, 472 two-row) | Indian layouts and fonts on real CCPD photos and corners: the two-row path, end to end |
-| `indian_real` | 161 held-out real photos, 154 plates with text | real Indian plates; boxes, not corners |
+| `indian_real` | 161 held-out real photos, 154 plates with text (93 different plates) | real Indian plates; boxes, not corners |
 | `dcl` | 52 plates in 47 photos, 25 with text | real Indian plates from a source never used in training; evaluation only |
 
 Metrics (all in `anpr.eval`, unit-tested): box AP50 and AP50-95 (COCO
@@ -288,8 +294,17 @@ small real Indian sets. All tables: [results.md](results.md).
 |---|---|---|---|---|---|
 | ccpd | 96.9% (AP50 0.984) | 67.6% [65, 70] | 72.3% | 0.102 | one-row only |
 | indian_semi | 99.8% (AP50 0.989) | 96.3% [95, 97] | 100.0% | 0.000 | 95.8% / 97.0% |
-| indian_real | 98.1% (AP50 0.979) | 64.9% [57, 72] | 74.0% | 0.053 | 66.2% / 0 of 3 |
+| indian_real | 98.1% (AP50 0.979) | 64.9% [55, 75] | 74.0% [65, 82] | 0.053 | 66.2% / 0 of 3 |
 | dcl | 76.9% (AP50 0.813) | 24.0% [12, 43] | 40.0% | 0.216 | 35.7% / 9.1% |
+
+**The `indian_real` photos repeat cars.** The 154 plates with text are 93
+different ones; one car appears 17 times. Photos of one car are not independent,
+so the intervals for this set here and in §6.6 resample whole plates
+(`tools/plate_intervals.py`). They are wider than the Wilson intervals in
+[results.md](results.md), which treat every photo as a separate test. At least
+one label is also wrong: the dataset says `MH04BM4154` on three photos, and the
+plate shown is `MH04HM4154`. Labels were left as published, so a correct read of
+that plate counts as an error.
 
 Three runs, each adding data:
 
@@ -420,10 +435,18 @@ The gap is partly real and partly label convention:
   COCO's motorcycle box covers the bike only, so many correct COCO detections
   fall under IoU 0.5. HeTra's "car" class also includes vans.
 
-The fine-tuned model is the one to deploy on Indian roads, with one caveat:
-all 1,418 frames come from one camera in Chennai. A second site would show
-how much of the gain transfers. HeTra has no truck class, so trucks need the
-COCO model or new labels.
+**This score does not carry over to other cameras.** All 1,418 frames, training
+and test, come from one camera in Chennai, so the test measures that view only.
+On two street videos from Hyderabad and Cuttack the fine-tuned model labelled
+whole buildings and street scenes as "bus": it called 29 of the 33 vehicles it
+reported there a bus (§6.6). A first version of this report recommended it for
+deployment; the video test showed that was wrong.
+
+- **Now:** the pipeline uses the COCO model. The fine-tuned weights stay in
+  `models/` as the result of this experiment.
+- **To fix it:** label vehicles from several sites, keep whole *cameras* out
+  for testing instead of later frames of the same one, and add frames with no
+  vehicles in them.
 
 Run 3's own scoring step crashed after training, on a bookkeeping bug (a
 summary entry was added to the dictionary being read). The bug is fixed and
@@ -433,6 +456,59 @@ scored the saved run 3 weights without retraining (`runs/run3_check/`).
 The end-to-end numbers in §6.2 were made with the COCO vehicle model. They do not
 depend on it: plates are found on the whole frame, and the vehicle box is only
 attached to a plate afterwards.
+
+### 6.6 Video
+
+`python -m anpr.video` runs the pipeline on one or more videos, one camera
+each, and writes one event per vehicle once it has left the picture:
+
+| Event | When |
+|---|---|
+| `plate_read` | at least 3 reads, 60% of them agree, and the text fits an Indian format |
+| `watchlist_match` | the winning text is on the given list, even if the read is uncertain; the event then says why |
+| `needs_review` | plates were read, but the rules above were not met |
+| `no_plate_read` | a large enough vehicle passed and no plate was read |
+
+**Known plates.** No public video of Indian traffic comes with its plate
+numbers, so `anpr.video.known_clip` makes one: each held-out `indian_real`
+photo with a known plate becomes a short clip with simulated approach, shake,
+blur and compression. Every frame shows the same photo, so this tests the
+engine and the acceptance rules, not real motion. Over 154 clips of 93
+different plates (`runs/video/`):
+
+| | Result (95% CI) |
+|---|---|
+| Single frames read right | 54.1% |
+| Clips read right after voting over their frames | **74.0%** [65, 84] |
+| Plates the engine accepted by itself | 94 of 154 |
+| ... of those, right | **97.9%** [94, 100] (2 wrong) |
+| Sent to review | 60, of which 22 had the right plate |
+
+Voting gains 20 points over single frames. The acceptance rules trade
+automation for trust: 61% of clips pass without a person, and about 1 in 50
+of those is wrong. One of the two errors, `KL09AL9405` → `KL04AL4405`, is an
+unusual font whose 9s look like 4s in most frames, which voting cannot fix.
+A further 24 events came on top of the 154.
+
+**Real street video.** Two public clips from Wikimedia Commons, 1080p from
+Hyderabad and 1080×606 from Cuttack, filmed at street level, run with both
+vehicle detectors:
+
+| Vehicle detector | Events | Vehicles it named | Plates accepted |
+|---|---|---|---|
+| COCO YOLOv8n (used) | 76 | 42 two-wheelers, 23 cars, 6 trucks, 3 buses | 0 (19 to review, 57 without a read) |
+| Our fine-tune (§6.5) | 42 | 29 buses, 4 three-wheelers | 0 (17 to review, 25 without a read) |
+
+The COCO model boxes the actual vehicles, but names auto-rickshaws "truck" or
+"two-wheeler", because it has no such class. **No plate was accepted.** Most
+plates there are small, side-on or hidden, which a gantry camera avoids; one
+readable two-row motorcycle plate was also misread, the weakness already listed
+in §6.4. The clips have no plate labels, so they give no accuracy figure. They
+are not redistributed here, because they show people's faces.
+
+**The page.** `python -m anpr.video.ui` was tested over HTTP on the T4 with three
+copies of `samples/known_plates.mp4` (`tools/check_ui.py`): 32 fps per camera,
+with the live pictures on.
 
 ## 7. Edge deployment
 
@@ -502,6 +578,29 @@ duplicate filter (`anpr.tracking.voting.DuplicateFilter`) suppresses a second
 event for the same text in the same lane within a time window. There the batch throughput and the DLA
 offload decide how many cameras one board serves.
 
+### 7.4 How many cameras (Tesla T4)
+
+`anpr.video.speed` plays one clip in N cameras at once, through the whole
+pipeline: both detectors as a batch, plate crops, reader and tracking. A row
+counts when every camera keeps 25 fps on average.
+
+| 1080p clip | One camera | 8 cameras together | Most cameras at 25 fps |
+|---|---|---|---|
+| PyTorch FP16, decoded frames in memory | 54 fps | 201 fps (25 each) | 8 (no headroom) |
+| TensorRT FP16, decoded frames in memory | 112 fps | 263 fps (33 each) | **10** (27 each) |
+| TensorRT FP16, files decoded on 4 CPU threads | 89 fps | 110 fps (14 each) | 4 |
+
+- **Video decoding on the CPU is the bottleneck**, not the models: it cuts 10
+  cameras to 4. On the Orin NX the hardware decoder has to do it (§7.2).
+- **Averages hide slow steps.** At 10 cameras the slowest 5% of steps take 44 ms
+  or more, over the 40 ms a frame lasts, so frames have to queue briefly. At 8
+  cameras that figure is 38 ms: 8 is the number to plan with.
+- The counts tested were 1, 2, 4, 6, 8, 10, 12 and 16 (`runs/video/speed/`).
+- The clip shows few readable plates. Dense traffic adds about 0.4 ms of
+  reading per plate (§7.1), plus its crop.
+- These are **T4 numbers, not Orin numbers**. The Orin NX has a smaller GPU, so
+  expect fewer cameras there; the same command measures it on the board.
+
 ## 8. Reproducing
 
 | Step | Command | Time |
@@ -511,7 +610,8 @@ offload decide how many cameras one board serves.
 | Tests | `pytest` or `python3 tools/run_tests.py` | seconds |
 | Training bundle | `python -m anpr.data.bundle` then `tools/pack_kaggle.py` | ~20 min |
 | Train + evaluate + benchmark | `notebooks/train_kaggle.ipynb` on a T4 (`tools/kaggle_run.py push`) | 2–3.5 h |
-| Tests, style checks, vehicle score only | `notebooks/check_kaggle.ipynb` (`tools/kaggle_run.py push --check`) | ~15 min |
+| Tests, style checks, vehicle score only | `notebooks/check_kaggle.ipynb` (`tools/kaggle_run.py push --run check`) | ~15 min |
+| Video engine, its accuracy and speed | `notebooks/video_kaggle.ipynb` (`tools/kaggle_run.py push --run video`) | ~1.5 h |
 | Result tables | `python3 tools/results_tables.py --run run1=runs/run1 --run run2=runs/run2 --run run3=runs/run3 --out docs/results.md` (from the committed logs in `runs/`) | seconds |
 | Orin | `tools/orin_bench.sh` on the board | ~30 min |
 
@@ -532,9 +632,12 @@ sits on disk. Every notebook stage keeps its log in `results/logs/`.
   would be worth more than any further tuning.
 - **No night/IR data.** CCPD and the Indian sets are daylight colour photos;
   MLFF gantries often run IR at night. That needs its own data and test set.
-- **No video test.** The tracking and voting code is unit-tested but not
-  measured on real traffic video, so read-per-vehicle accuracy is not
-  reported; only per-image numbers are.
+- **No labelled gantry video.** Accuracy per vehicle is measured on simulated
+  motion only (§6.6). On two real street videos no plate was accepted, and
+  neither has plate labels. A labelled hour from the target gantry is the first
+  thing to collect.
+- **The vehicle detector is a general one.** It has no auto-rickshaw class, and
+  our fine-tune did not carry over to new cameras (§6.5).
 - **Two detectors.** One joint detector (vehicles + plates) would save a pass;
   it needs a jointly labelled set (§2).
 - **Box-only labels.** Most real Indian photos have boxes, not corners; the

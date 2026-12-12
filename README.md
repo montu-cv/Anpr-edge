@@ -16,20 +16,32 @@ voting. Bosch Global Software Technologies applied CV assignment.
 
 | Test set | Plates found | Read exactly, plate given | End to end (95% CI) |
 |---|---|---|---|
-| Real Indian photos, held out (`indian_real`, 154 plates with text) | 98.1% | 74.0% (81.8% with the PaddleOCR fallback) | 64.9% [57, 72] (72.7% with the fallback) |
+| Real Indian photos, held out (`indian_real`, 154 plates with text) | 98.1% | 74.0% (81.8% with the PaddleOCR fallback) | 64.9% [55, 75] (72.7% with the fallback) |
 | Real Indian photos, never-seen source (DCL, 25 plates with text) | 76.9% | 40.0% | 24.0% [12, 43] |
 | CCPD (real photos, 1,200 plates) | 96.9% | 72.3% | 67.6% [65, 70] |
 | Indian plates pasted on real photos (686 one-row, 472 two-row) | 99.8% | 100.0% | 96.3% [95, 97] |
 
-The vehicle detector, fine-tuned on Indian CCTV frames (IITM-HeTra, 216 test
-frames), reaches mean AP50 0.967 over car, two-wheeler, auto-rickshaw and bus.
-COCO YOLOv8n reaches 0.290 on the same frames: it has no auto-rickshaw class,
-and its box conventions differ.
+**Vehicles use the general COCO YOLOv8n.** We also fine-tuned one on Indian CCTV
+(IITM-HeTra). It reaches mean AP50 0.967 on test frames from the camera it
+learned from, against 0.290 for COCO, but on street videos from two other cities
+it labelled whole buildings as "bus". So it is not used
+([report, §6.5](docs/report.md#65-vehicle-detector-on-indian-cctv)).
 
 On a Tesla T4 with TensorRT FP16, the plate detector takes 2.9 ms per frame
 and the reader 0.39 ms per plate (15,845 plates/s at batch 8), with no
 measurable accuracy loss. These are not Orin numbers; `tools/orin_bench.sh`
 measures the Orin.
+
+**Cameras per GPU (same T4, whole pipeline, 1080p at 25 fps):** 10 with TensorRT
+from decoded frames (plan with 8, for headroom), and 4 when Kaggle's 4 CPU threads
+also decode the video ([report, §7.4](docs/report.md#74-how-many-cameras-tesla-t4)).
+
+**On video,** voting over a vehicle's frames reads 74.0% [65, 84] of 154 clips
+right, against 54.1% of single frames. Of the 94 plates the engine accepts by
+itself, 97.9% [94, 100] are right; the rest go to review. These clips are made from
+held-out photos with simulated motion ([report, §6.6](docs/report.md#66-video)).
+Both real-photo sets are small, and `indian_real` shows 93 different plates; its
+intervals allow for the repeats.
 
 The trained models are in [`models/`](models/). Every run's logs and metrics
 are in [`runs/`](runs/).
@@ -37,7 +49,7 @@ are in [`runs/`](runs/).
 ## Pipeline
 
 ```
-frame ─► YOLOv8n (vehicles) ───────────────────────────────┐
+frame ─► YOLOv8n, COCO (vehicles) ─────────────────────────┐
    └───► YOLOv8n-pose (plates: 4 corners + one_row/two_row) │
              ▼                                              ▼
    crop from the full-resolution frame          plate ↔ vehicle, track
@@ -81,7 +93,10 @@ the [report, §6.4](docs/report.md#64-failure-analysis).
 | Lookalikes (`B→8`, `D→0`) | the commonest single-character swaps | format correction (64.9% → 68.2% on `indian_real`) |
 | Real Indian fonts, dirt and glare | 74% read on `indian_real`, 100% on pasted plates (plate given) | more real labelled crops; the PaddleOCR fallback |
 
-Not tested: night or infrared images, and video.
+| Vehicle detector on new cameras | 29 of the 33 vehicles it reported in two street videos were labelled "bus", including whole buildings | not used; needs labels from several sites and whole cameras held out |
+| Street-level video | no plate accepted: small, side-on or hidden plates | a gantry view; labelled video from the target site |
+
+Not tested: night or infrared images, and labelled gantry video.
 
 ## Repository
 
@@ -94,12 +109,15 @@ Not tested: night or infrared images, and video.
 | `src/anpr/eval/` | Metrics (AP, exact match, CER, edit-distance buckets, end to end), failure causes, PaddleOCR comparison |
 | `src/anpr/postprocess/` | CTC decoding, two-row splitting, Indian format correction |
 | `src/anpr/tracking/` | Plate-to-vehicle association, whole-string track voting, duplicate filter |
-| `docker/`, `docker-compose.yml` | The EDA container |
+| `src/anpr/video/` | The video engine: several cameras at once, one event per vehicle, speed test, web page |
+| `docker/`, `docker-compose.yml` | The EDA container and the video demo container |
 | `notebooks/train_kaggle.ipynb` | The whole training and evaluation run (built by `tools/make_notebook.py`) |
 | `notebooks/check_kaggle.ipynb` | Tests, style checks and the vehicle score, without retraining |
+| `notebooks/video_kaggle.ipynb` | The video engine: accuracy on known plates, street videos, cameras per GPU |
 | `models/` | The submitted checkpoints (`.pt`) and their ONNX exports |
 | `runs/` | Logs, metrics and per-plate reads of each training run |
 | `configs/` | Hand-checked plate layouts, the Roboflow project list |
+| `samples/` | A short test video with 13 known plates |
 | `tests/` | pytest suite (also runs without pytest: `tools/run_tests.py`) |
 | `tools/` | Data download, Kaggle runner, results tables, Orin benchmark |
 
@@ -152,7 +170,23 @@ python -m anpr.train.evaluate --bundle B --detector models/plate_detector.pt --o
 python -m anpr.train.vehicles --hetra data/indian_real/raw/iitmhetra/x --out out/vehicles
 ```
 
-### 4. On a Jetson
+### 4. Video
+
+```bash
+python -m anpr.video --input gate1.mp4 gate2.mp4 --out out/video --watchlist MH12AB1234
+docker compose up demo           # the same in a web page: http://127.0.0.1:8000
+python -m anpr.video --input samples/known_plates.mp4 --out out/sample   # try it now
+```
+
+The command writes `events.csv`, one picture per event and an annotated video
+per camera. The page takes up to four videos and a watchlist, and shows the live
+pictures, the frame rate and the events, with a CSV download. The container runs
+on the CPU, so it is slow; on a GPU machine run `python -m anpr.video.ui`.
+
+Events are `plate_read`, `watchlist_match`, `needs_review` (the reads were not
+certain enough) and `no_plate_read`.
+
+### 5. On a Jetson
 
 ```bash
 tools/orin_bench.sh detector_for_orin.onnx ocr_for_orin.onnx orin_results

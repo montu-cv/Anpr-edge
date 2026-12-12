@@ -1,0 +1,155 @@
+file,layout,truth,kind,plate,right,agreement,reason
+ri_test_00194.jpg,one_row,AP05BY7799,plate_read,AP05BY7799,True,0.996,
+ri_test_00199.jpg,one_row,AP05DY3395,plate_read,AP05DY3395,True,0.699,
+ri_test_00196.jpg,one_row,AP07AN3915,needs_review,AP07AH3915,False,0.542,frames disagree
+ri_test_00198.jpg,one_row,AP31DA0020,needs_review,AP31DA0020,True,0.318,frames disagree
+ri_test_00197.jpg,one_row,AP31DF2833,needs_review,AP31DF2883,False,0.332,frames disagree
+ri_test_00195.jpg,one_row,AP31TP2282,needs_review,AP31TP2262,False,0.131,frames disagree
+ri_test_00200.jpg,one_row,AP39HZ0089,plate_read,AP39HZ0087,False,0.774,
+ri_test_00201.jpg,one_row,AS01BP2415,plate_read,AS01BP2415,True,0.98,
+ri_test_00202.jpg,one_row,AS07AC6653,plate_read,AS07AC6653,True,1.0,
+ri_test_00203.jpg,one_row,AS23E0596,plate_read,AS23E0596,True,0.923,
+ri_test_00204.jpg,one_row,BR32PA6558,plate_read,BR32PA6558,True,0.981,
+ri_test_00205.jpg,one_row,CG04HD6930,plate_read,CG04HD6930,True,0.997,
+ri_test_00206.jpg,one_row,CG07MA2529,plate_read,CG07MA2529,True,0.932,
+ri_test_00207.jpg,one_row,CG251612,plate_read,CG251612,True,0.981,
+ri_test_00208.jpg,one_row,DL5CH7599,plate_read,DL5CH7599,True,0.955,
+ri_test_00186.jpg,one_row,DL6CM6683,plate_read,DL6CM6683,True,0.921,
+ri_test_00253.jpg,one_row,DL6CM6683,plate_read,DL6CM6683,True,0.949,
+ri_test_00209.jpg,one_row,DL9CAU4743,plate_read,DL9CAU4743,True,1.0,
+ri_test_00210.jpg,one_row,DN09D1438,plate_read,DN09D1438,True,0.944,
+ri_test_00212.jpg,one_row,GA07K7150,plate_read,GA07K7150,True,0.902,
+ri_test_00211.jpg,one_row,GA08M0184,plate_read,GA08M0184,True,0.65,
+ri_test_00213.jpg,one_row,GJ01KC9959,plate_read,GJ01KC9959,True,1.0,
+ri_test_00214.jpg,one_row,HP64B3380,plate_read,HP64B3380,True,0.909,
+ri_test_00183.jpg,one_row,HP896786,needs_review,570AR,False,0.097,frames disagree
+ri_test_00184.jpg,one_row,HP896786,needs_review,HP096796,False,0.167,frames disagree
+ri_test_00190.jpg,one_row,HR11F7575,plate_read,HR11F7575,True,0.985,
+ri_test_00182.jpg,one_row,HR26DA5443,needs_review,HR26DA5443,True,0.405,frames disagree
+ri_test_00215.jpg,one_row,HR29AS0015,plate_read,HR29AS0015,True,0.94,
+ri_test_00188.jpg,one_row,HR51AY9099,plate_read,HR51AY9099,True,0.874,
+ri_test_00216.jpg,one_row,JH05Y9636,needs_review,J1H05X9636,False,0.407,frames disagree
+ri_test_00217.jpg,one_row,JK01AF7715,plate_read,JK01AF7715,True,0.911,
+ri_test_00218.jpg,one_row,JK01R8021,plate_read,JK01R8021,True,0.755,
+ri_test_00220.jpg,one_row,KA01MB9714,plate_read,KA01MB9714,True,0.661,
+ri_test_00219.jpg,one_row,KA04MG7528,plate_read,KA04MG7528,True,0.797,
+ri_test_00271.jpg,one_row,KA51AA3469,needs_review,KA51AA3469,True,0.29,frames disagree
+ri_test_00221.jpg,one_row,KL08BJ5001,needs_review,KL06BJ5001,False,0.472,frames disagree
+ri_test_00185.jpg,one_row,KL09AL9405,plate_read,KL04AL4405,False,0.776,
+ri_test_00257.jpg,one_row,KL12G7531,plate_read,KL12G7531,True,0.979,
+ri_test_00272.jpg,one_row,KL12G7531,plate_read,KL12G7531,True,0.981,
+ri_test_00273.jpg,one_row,KL25B2001,plate_read,KL25B2001,True,1.0,
+ri_test_00193.jpg,one_row,KL55R2473,plate_read,KL55R2473,True,1.0,
+ri_test_00258.jpg,one_row,KL55R2473,plate_read,KL55R2473,True,1.0,
+ri_test_00322.jpg,one_row,MH01AL9693,needs_review,MH01AL9603,False,0.277,frames disagree
+ri_test_00323.jpg,one_row,MH01AL9693,needs_review,MH01AL905,False,0.173,frames disagree
+ri_test_00324.jpg,one_row,MH01AL9693,needs_review,M01AL0603,False,0.098,frames disagree
+ri_test_00325.jpg,one_row,MH01AL9693,needs_review,MH01AL9693,True,0.358,frames disagree
+ri_test_00326.jpg,one_row,MH01AL9693,needs_review,MH01AL9693,True,0.376,frames disagree
+ri_test_00276.jpg,one_row,MH01AU0059,plate_read,MH01AU0059,True,0.649,
+ri_test_00277.jpg,one_row,MH01AU0059,needs_review,MH01AU005,False,0.337,frames disagree
+ri_test_00278.jpg,one_row,MH01AU0059,needs_review,MH01AUD05,False,0.352,frames disagree
+ri_test_00279.jpg,one_row,MH01AU0059,needs_review,MH01AU0053,False,0.364,frames disagree
+ri_test_00280.jpg,one_row,MH01AU0059,needs_review,MH01AU0059,True,0.318,frames disagree
+ri_test_00281.jpg,one_row,MH01AU0059,plate_read,MH01AU0059,True,0.635,
+ri_test_00282.jpg,one_row,MH01AU0059,needs_review,MH01AU0059,True,0.523,frames disagree
+ri_test_00283.jpg,one_row,MH01AU0059,plate_read,MH01AU0059,True,0.745,
+ri_test_00284.jpg,one_row,MH01AU0059,needs_review,MH01AU0059,True,0.599,frames disagree
+ri_test_00285.jpg,one_row,MH01AU0059,needs_review,MH01AU0059,True,0.29,frames disagree
+ri_test_00286.jpg,one_row,MH01AU0059,needs_review,MH01AUD05,False,0.325,frames disagree
+ri_test_00287.jpg,one_row,MH01AU0059,needs_review,MH01AU0059,True,0.362,frames disagree
+ri_test_00288.jpg,one_row,MH01AU0059,needs_review,MH01AU005,False,0.396,frames disagree
+ri_test_00289.jpg,one_row,MH01AU0059,needs_review,MH01AU0053,False,0.502,frames disagree
+ri_test_00290.jpg,one_row,MH01AU0059,needs_review,MH01AD0053,False,0.405,frames disagree
+ri_test_00291.jpg,one_row,MH01AU0059,needs_review,MH01AU0053,False,0.511,frames disagree
+ri_test_00292.jpg,one_row,MH01AU0059,needs_review,MH01AU0055,False,0.581,frames disagree
+ri_test_00313.jpg,one_row,MH01BT4302,needs_review,MH01B6302,False,0.35,frames disagree
+ri_test_00293.jpg,one_row,MH01DB1477,plate_read,MH01DB1477,True,1.0,
+ri_test_00294.jpg,one_row,MH01DB1477,plate_read,MH01DB1477,True,1.0,
+ri_test_00295.jpg,one_row,MH01DB1477,plate_read,MH01DB1477,True,1.0,
+ri_test_00296.jpg,one_row,MH01DB1477,plate_read,MH01DB1477,True,0.978,
+ri_test_00297.jpg,one_row,MH01DB1477,plate_read,MH01DB1477,True,0.92,
+ri_test_00298.jpg,one_row,MH01DB1477,plate_read,MH01DB1477,True,0.914,
+ri_test_00299.jpg,one_row,MH01DB1477,plate_read,MH01DB1477,True,0.966,
+ri_test_00300.jpg,one_row,MH01DB1477,plate_read,MH01DB1477,True,0.934,
+ri_test_00311.jpg,one_row,MH01DB2561,needs_review,MH01DB2561,True,0.561,frames disagree
+ri_test_00312.jpg,one_row,MH01DB2561,needs_review,MH01082561,False,0.285,frames disagree
+ri_test_00319.jpg,one_row,MH01JA8939,plate_read,MH01JA8939,True,0.828,
+ri_test_00320.jpg,one_row,MH01JA8939,plate_read,MH01JA8939,True,0.876,
+ri_test_00321.jpg,one_row,MH01JA8939,plate_read,MH01JA8939,True,0.937,
+ri_test_00224.jpg,one_row,MH02DN7410,plate_read,MH02DN7410,True,1.0,
+ri_test_00259.jpg,one_row,MH03AR5549,needs_review,H03AR554,False,0.377,frames disagree
+ri_test_00327.jpg,one_row,MH03BC6247,needs_review,MH03BC6247,True,0.382,frames disagree
+ri_test_00318.jpg,one_row,MH03BS8519,plate_read,MH03BS8519,True,0.864,
+ri_test_00304.jpg,one_row,MH04BM4154,needs_review,MH04HM4154,False,0.343,frames disagree
+ri_test_00305.jpg,one_row,MH04BM4154,needs_review,MH04HM4154,False,0.5,frames disagree
+ri_test_00306.jpg,one_row,MH04BM4154,needs_review,MH04HM4154,False,0.351,frames disagree
+ri_test_00328.jpg,one_row,MH04CT3566,plate_read,MH04CT3566,True,0.84,
+ri_test_00329.jpg,one_row,MH04CT3566,plate_read,MH04CT3566,True,0.692,
+ri_test_00330.jpg,one_row,MH04CT3566,needs_review,MH04CT3566,True,0.457,frames disagree
+ri_test_00331.jpg,one_row,MH04CT3566,needs_review,MH04CT3566,True,0.473,frames disagree
+ri_test_00301.jpg,two_row,MH04JL5547,needs_review,MH04GJL5547,False,0.197,frames disagree
+ri_test_00302.jpg,two_row,MH04JL5547,needs_review,MH049L5547,False,0.207,frames disagree
+ri_test_00303.jpg,two_row,MH04JL5547,needs_review,MH04JL5547,True,0.363,frames disagree
+ri_test_00307.jpg,one_row,MH05DK1018,plate_read,MH05DK1018,True,0.696,
+ri_test_00308.jpg,one_row,MH05DK1018,plate_read,MH05DK1018,True,0.636,
+ri_test_00309.jpg,one_row,MH05DK1018,plate_read,MH05DK1018,True,0.674,
+ri_test_00310.jpg,one_row,MH05DK1018,needs_review,MH05DK1018,True,0.533,frames disagree
+ri_test_00189.jpg,one_row,MH12DE1433,needs_review,M112DE1433,False,0.169,frames disagree
+ri_test_00254.jpg,one_row,MH12DE1433,needs_review,H12DE1433,False,0.419,frames disagree
+ri_test_00260.jpg,one_row,MH12DE1433,needs_review,H12DE1433,False,0.334,frames disagree
+ri_test_00222.jpg,one_row,MH12KJ7659,plate_read,MH12KJ7659,True,0.775,
+ri_test_00187.jpg,one_row,MH14EU3498,needs_review,MH14EU3498,True,0.385,frames disagree
+ri_test_00261.jpg,one_row,MH14EU3498,needs_review,MH14EU3498,True,0.591,frames disagree
+ri_test_00256.jpg,one_row,MH14TC947,needs_review,MH14TC947,True,0.979,does not fit an Indian plate format
+ri_test_00180.jpg,one_row,MH20BY3665,plate_read,MH20BY3665,True,0.897,
+ri_test_00255.jpg,one_row,MH20BY3665,needs_review,H20BY3665,False,0.37,frames disagree
+ri_test_00262.jpg,one_row,MH20BY3665,plate_read,MH20BY3665,True,0.93,
+ri_test_00263.jpg,one_row,MH20BY3665,needs_review,H20BY366,False,0.279,frames disagree
+ri_test_00181.jpg,one_row,MH20CS1941,needs_review,MH20C5191,False,0.597,frames disagree
+ri_test_00191.jpg,one_row,MH20CS1941,plate_read,MH20CS1941,True,1.0,
+ri_test_00264.jpg,one_row,MH20CS1941,plate_read,MH20CS1941,True,1.0,
+ri_test_00265.jpg,one_row,MH20CS1941,needs_review,MH20C5191,False,0.411,frames disagree
+ri_test_00192.jpg,one_row,MH20EE7598,plate_read,MH20EE7598,True,0.99,
+ri_test_00266.jpg,one_row,MH20EE7598,plate_read,MH20EE7598,True,0.964,
+ri_test_00267.jpg,one_row,MH20EE7598,plate_read,MH20EE7598,True,1.0,
+ri_test_00178.jpg,one_row,MH46X9996,plate_read,MH46X9996,True,1.0,
+ri_test_00268.jpg,one_row,MH46X9996,plate_read,MH46X9996,True,1.0,
+ri_test_00314.jpg,one_row,MH47Y0205,plate_read,MH47Y0205,True,0.984,
+ri_test_00315.jpg,one_row,MH47Y0205,plate_read,MH47Y0205,True,1.0,
+ri_test_00316.jpg,one_row,MH47Y0205,plate_read,MH47Y0205,True,1.0,
+ri_test_00317.jpg,one_row,MH47Y0205,plate_read,MH47Y0205,True,1.0,
+ri_test_00332.jpg,one_row,MH48AW0091,plate_read,MH48AW0091,True,0.693,
+ri_test_00223.jpg,one_row,MH49AS5099,plate_read,MH49AS5099,True,0.945,
+ri_test_00225.jpg,one_row,ML05J3288,plate_read,ML05J3288,True,0.968,
+ri_test_00226.jpg,one_row,ML05R1934,plate_read,ML05R1934,True,1.0,
+ri_test_00227.jpg,one_row,ML08E9223,plate_read,ML08E9223,True,0.875,
+ri_test_00228.jpg,one_row,NL07T0937,plate_read,NL07T0937,True,0.811,
+ri_test_00229.jpg,one_row,OR05AN4494,needs_review,OR05AN4494,True,0.137,frames disagree
+ri_test_00230.jpg,one_row,PB04S4253,plate_read,PB04S4253,True,0.797,
+ri_test_00233.jpg,one_row,PB08DY4824,plate_read,PB08DY4824,True,0.809,
+ri_test_00231.jpg,one_row,PB10CK5005,plate_read,PB10CK5005,True,0.631,
+ri_test_00232.jpg,one_row,PB10EE0888,plate_read,PB10EE0888,True,0.814,
+ri_test_00234.jpg,one_row,PB35F9333,needs_review,PB35F9333,True,0.505,frames disagree
+ri_test_00235.jpg,one_row,PY05A8339,plate_read,PY05A8339,True,0.73,
+ri_test_00275.jpg,one_row,RJ09CB4382,needs_review,RJ0GCB4382,False,0.255,frames disagree
+ri_test_00236.jpg,one_row,RJ14CW4115,plate_read,RJ14CW4115,True,0.74,
+ri_test_00238.jpg,one_row,TN19F0816,plate_read,TN19F0816,True,1.0,
+ri_test_00179.jpg,one_row,TN21AT0479,plate_read,TN21AT0479,True,0.799,
+ri_test_00269.jpg,one_row,TN21AT0479,plate_read,TN21AT0479,True,0.81,
+ri_test_00252.jpg,one_row,TN38BY4191,plate_read,TN38BY4191,True,0.846,
+ri_test_00270.jpg,one_row,TN38BY4191,plate_read,TN38BY4191,True,0.901,
+ri_test_00237.jpg,one_row,TN63BY7954,needs_review,TN63BV7954,False,0.331,frames disagree
+ri_test_00239.jpg,one_row,TR01X0482,plate_read,TR01X0482,True,0.803,
+ri_test_00240.jpg,one_row,TS11EQ2914,plate_read,TS11EQ2914,True,0.759,
+ri_test_00242.jpg,one_row,UK106679,plate_read,UK106679,True,0.984,
+ri_test_00248.jpg,one_row,UP14AF3804,needs_review,UP14AF3804,True,0.461,frames disagree
+ri_test_00245.jpg,one_row,UP14AK8604,plate_read,UP14AK8604,True,1.0,
+ri_test_00274.jpg,one_row,UP16AB3726,needs_review,P16AB3723,False,0.107,frames disagree
+ri_test_00241.jpg,one_row,UP23K0008,plate_read,UP23K0008,True,0.682,
+ri_test_00246.jpg,one_row,UP52AH9705,plate_read,UP52AH9705,True,0.776,
+ri_test_00247.jpg,one_row,UP70ET7816,plate_read,UP70ET7816,True,0.733,
+ri_test_00243.jpg,one_row,UP78DB3730,needs_review,UP7BDB3730,False,0.289,frames disagree
+ri_test_00244.jpg,one_row,UP79L0567,plate_read,UP79L0567,True,0.908,
+ri_test_00249.jpg,one_row,WB02AD3017,plate_read,WB02AD3017,True,0.888,
+ri_test_00250.jpg,one_row,WB02AM8548,plate_read,WB02AM8548,True,0.84,
