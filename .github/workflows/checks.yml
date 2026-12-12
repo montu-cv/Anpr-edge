@@ -1,0 +1,46 @@
+# Every push: tests, style, and the EDA container built and run as a reviewer would.
+name: checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests-and-style:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install ultralytics onnx onnxruntime onnxscript pyyaml pytest ruff black pylint
+      - run: pytest -q
+      - run: ruff check src tests tools
+      - run: black --check src tests tools
+      - run: pylint src/anpr
+
+  eda-container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
+      - name: Run on a fresh clone, with no data and no settings
+        run: |
+          rm -f reports/eda-fixture.*
+          docker compose run --rm eda
+          test -s reports/eda-fixture.html
+          rm -f reports/eda-fixture.*
+          docker compose run --rm eda-smoke
+          test -s reports/eda-fixture.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eda-report
+          path: reports/eda-fixture.html

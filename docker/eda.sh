@@ -8,6 +8,15 @@
 # Pass arguments to run `"$PY" -m anpr.data.eda ...` directly instead.
 set -eu
 PY=${PYTHON:-python}
+# In the container, carry on as the owner of ./reports: any user can then run this
+# without settings, and the reports belong to them rather than to root.
+if [ "$(id -u)" = 0 ] && [ -d "${OUT:-/reports}" ] && command -v setpriv >/dev/null; then
+    owner=$(stat -c %u "${OUT:-/reports}")
+    group=$(stat -c %g "${OUT:-/reports}")
+    if [ "$owner" != 0 ]; then
+        exec setpriv --reuid "$owner" --regid "$group" --clear-groups sh "$0" "$@"
+    fi
+fi
 if [ "$#" -gt 0 ]; then
     exec "$PY" -m anpr.data.eda "$@"
 fi

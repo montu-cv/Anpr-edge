@@ -2,13 +2,12 @@
 #                                       (fetch them with tools/get_data.sh), or on a
 #                                       generated fixture when ./data holds none
 # docker compose run --rm eda-smoke  -> report on the generated 20-image fixture only
-# Reports land in ./reports. Set UID/GID if your user id is not 1000.
+# Reports land in ./reports and belong to whoever owns that folder.
 x-eda: &eda-base
   build:
     context: .
     dockerfile: docker/Dockerfile.eda
   image: anpr-edge-eda
-  user: "${UID:-1000}:${GID:-1000}"
 
 services:
   eda:
@@ -19,10 +18,7 @@ services:
 
   eda-smoke:
     <<: *eda-base
+    environment:
+      DATA: /no-dataset  # so docker/eda.sh reports on the fixture
     volumes:
       - ./reports:/reports
-    entrypoint: ["sh", "-c"]
-    command:
-      - >-
-        python -m anpr.data.eda fixture --root /tmp/fixture &&
-        python -m anpr.data.eda ccpd --root /tmp/fixture --out /reports/eda-fixture.html
