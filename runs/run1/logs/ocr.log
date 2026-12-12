@@ -1,0 +1,75 @@
+ccpd_train: 14247 crops ready in 6s
+synth_train: 40000 crops ready in 17s
+ccpd_val: 1000 crops ready in 0s
+synth_val: 3000 crops ready in 1s
+ccpd_test: 1800 crops ready in 1s
+dcl_eval: 25 crops ready in 0s
+model: 1.66 M parameters, device cuda
+{'epoch': 1, 'seconds': 19.1, 'lr': '2.09e-04', 'train_loss': 7.1895, 'ccpd_val_exact': 0.0, 'synth_val_exact': 0.0}
+{'epoch': 2, 'seconds': 18.3, 'lr': '5.61e-04', 'train_loss': 2.9743, 'ccpd_val_exact': 0.265, 'synth_val_exact': 0.1597}
+{'epoch': 3, 'seconds': 18.6, 'lr': '1.04e-03', 'train_loss': 0.3128, 'ccpd_val_exact': 0.884, 'synth_val_exact': 0.8447}
+{'epoch': 4, 'seconds': 18.9, 'lr': '1.52e-03', 'train_loss': 0.152, 'ccpd_val_exact': 0.904, 'synth_val_exact': 0.8307}
+{'epoch': 5, 'seconds': 19.2, 'lr': '1.87e-03', 'train_loss': 0.1146, 'ccpd_val_exact': 0.913, 'synth_val_exact': 0.9073}
+{'epoch': 6, 'seconds': 19.6, 'lr': '2.00e-03', 'train_loss': 0.0946, 'ccpd_val_exact': 0.96, 'synth_val_exact': 0.9257}
+{'epoch': 7, 'seconds': 19.8, 'lr': '2.00e-03', 'train_loss': 0.078, 'ccpd_val_exact': 0.986, 'synth_val_exact': 0.9207}
+{'epoch': 8, 'seconds': 19.6, 'lr': '1.98e-03', 'train_loss': 0.0684, 'ccpd_val_exact': 0.986, 'synth_val_exact': 0.939}
+{'epoch': 9, 'seconds': 19.5, 'lr': '1.96e-03', 'train_loss': 0.0619, 'ccpd_val_exact': 0.983, 'synth_val_exact': 0.925}
+{'epoch': 10, 'seconds': 19.5, 'lr': '1.93e-03', 'train_loss': 0.0579, 'ccpd_val_exact': 0.992, 'synth_val_exact': 0.943}
+{'epoch': 11, 'seconds': 19.6, 'lr': '1.89e-03', 'train_loss': 0.0529, 'ccpd_val_exact': 0.985, 'synth_val_exact': 0.9447}
+{'epoch': 12, 'seconds': 19.6, 'lr': '1.85e-03', 'train_loss': 0.0516, 'ccpd_val_exact': 0.994, 'synth_val_exact': 0.9473}
+{'epoch': 13, 'seconds': 19.6, 'lr': '1.80e-03', 'train_loss': 0.0477, 'ccpd_val_exact': 0.994, 'synth_val_exact': 0.9503}
+{'epoch': 14, 'seconds': 19.6, 'lr': '1.74e-03', 'train_loss': 0.0477, 'ccpd_val_exact': 0.99, 'synth_val_exact': 0.9463}
+{'epoch': 15, 'seconds': 19.6, 'lr': '1.67e-03', 'train_loss': 0.0444, 'ccpd_val_exact': 0.993, 'synth_val_exact': 0.9533}
+{'epoch': 16, 'seconds': 19.6, 'lr': '1.60e-03', 'train_loss': 0.0436, 'ccpd_val_exact': 1.0, 'synth_val_exact': 0.9557}
+{'epoch': 17, 'seconds': 19.5, 'lr': '1.53e-03', 'train_loss': 0.0399, 'ccpd_val_exact': 0.996, 'synth_val_exact': 0.9547}
+{'epoch': 18, 'seconds': 19.5, 'lr': '1.45e-03', 'train_loss': 0.04, 'ccpd_val_exact': 0.994, 'synth_val_exact': 0.9547}
+{'epoch': 19, 'seconds': 19.5, 'lr': '1.36e-03', 'train_loss': 0.0374, 'ccpd_val_exact': 0.992, 'synth_val_exact': 0.9593}
+{'epoch': 20, 'seconds': 19.5, 'lr': '1.27e-03', 'train_loss': 0.0357, 'ccpd_val_exact': 0.994, 'synth_val_exact': 0.9607}
+{'epoch': 21, 'seconds': 19.5, 'lr': '1.18e-03', 'train_loss': 0.0338, 'ccpd_val_exact': 0.994, 'synth_val_exact': 0.9597}
+{'epoch': 22, 'seconds': 19.5, 'lr': '1.09e-03', 'train_loss': 0.0331, 'ccpd_val_exact': 0.994, 'synth_val_exact': 0.9607}
+{'epoch': 23, 'seconds': 19.6, 'lr': '1.00e-03', 'train_loss': 0.0319, 'ccpd_val_exact': 0.994, 'synth_val_exact': 0.961}
+{'epoch': 24, 'seconds': 19.5, 'lr': '9.07e-04', 'train_loss': 0.0303, 'ccpd_val_exact': 0.996, 'synth_val_exact': 0.9607}
+{'epoch': 25, 'seconds': 19.5, 'lr': '8.16e-04', 'train_loss': 0.0288, 'ccpd_val_exact': 0.996, 'synth_val_exact': 0.9613}
+{'epoch': 26, 'seconds': 19.5, 'lr': '7.26e-04', 'train_loss': 0.0281, 'ccpd_val_exact': 0.995, 'synth_val_exact': 0.961}
+{'epoch': 27, 'seconds': 19.5, 'lr': '6.38e-04', 'train_loss': 0.0258, 'ccpd_val_exact': 0.996, 'synth_val_exact': 0.965}
+{'epoch': 28, 'seconds': 19.5, 'lr': '5.54e-04', 'train_loss': 0.025, 'ccpd_val_exact': 0.996, 'synth_val_exact': 0.9613}
+{'epoch': 29, 'seconds': 19.5, 'lr': '4.73e-04', 'train_loss': 0.0236, 'ccpd_val_exact': 0.996, 'synth_val_exact': 0.963}
+{'epoch': 30, 'seconds': 19.5, 'lr': '3.97e-04', 'train_loss': 0.0222, 'ccpd_val_exact': 0.995, 'synth_val_exact': 0.9653}
+{'epoch': 31, 'seconds': 19.6, 'lr': '3.26e-04', 'train_loss': 0.0207, 'ccpd_val_exact': 0.996, 'synth_val_exact': 0.9673}
+{'epoch': 32, 'seconds': 19.5, 'lr': '2.61e-04', 'train_loss': 0.0199, 'ccpd_val_exact': 0.997, 'synth_val_exact': 0.9643}
+{'epoch': 33, 'seconds': 19.5, 'lr': '2.02e-04', 'train_loss': 0.0184, 'ccpd_val_exact': 0.996, 'synth_val_exact': 0.9677}
+{'epoch': 34, 'seconds': 19.5, 'lr': '1.50e-04', 'train_loss': 0.0174, 'ccpd_val_exact': 0.996, 'synth_val_exact': 0.9687}
+{'epoch': 35, 'seconds': 19.6, 'lr': '1.05e-04', 'train_loss': 0.0167, 'ccpd_val_exact': 0.997, 'synth_val_exact': 0.9687}
+{'epoch': 36, 'seconds': 19.5, 'lr': '6.74e-05', 'train_loss': 0.0167, 'ccpd_val_exact': 0.997, 'synth_val_exact': 0.9693}
+{'epoch': 37, 'seconds': 19.6, 'lr': '3.81e-05', 'train_loss': 0.0155, 'ccpd_val_exact': 0.996, 'synth_val_exact': 0.969}
+{'epoch': 38, 'seconds': 19.6, 'lr': '1.70e-05', 'train_loss': 0.0155, 'ccpd_val_exact': 0.996, 'synth_val_exact': 0.9703}
+{'epoch': 39, 'seconds': 19.5, 'lr': '4.23e-06', 'train_loss': 0.0146, 'ccpd_val_exact': 0.996, 'synth_val_exact': 0.969}
+{'epoch': 40, 'seconds': 19.5, 'lr': '8.09e-09', 'train_loss': 0.014, 'ccpd_val_exact': 0.996, 'synth_val_exact': 0.97}
+{
+  "best_epoch": 36,
+  "parameters": 1661701,
+  "final": {
+    "ccpd_val": {
+      "count": 1000,
+      "exact_match": 0.997
+    },
+    "synth_val": {
+      "count": 3000,
+      "exact_match": 0.9693333333333334
+    },
+    "ccpd_test": {
+      "count": 1800,
+      "exact_match": 0.7277777777777777
+    },
+    "dcl_eval": {
+      "count": 25,
+      "exact_match": 0.12
+    }
+  },
+  "train_crops": {
+    "ccpd_train": 14247,
+    "synth_train": 40000
+  }
+}
+/tmp/code/src/anpr/train/ocr.py:297: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(model, dummy, str(path), dynamo=False, **options)

@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# Data and keys never go in the repository.
+/data/
+*.roboflow_key
+.kaggle_header
+kaggle.json
+# Reports are committed (they are a deliverable); scratch files are not.
+reports/.ffprofile/
+reports/_*
+out/
+.venv-install.log
+reports/fixture-data/

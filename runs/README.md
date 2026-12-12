@@ -1,0 +1,38 @@
+# Training runs: logs and metrics
+
+Each folder holds what one Kaggle run of `notebooks/train_kaggle.ipynb` wrote
+to its `results.zip`, without the images and weights:
+
+- `stages.txt`: whether each stage passed;
+- `logs/`: one log per stage;
+- the per-test-set metrics: `eval/eval.json`, and `eval_paddle/eval.json` for PaddleOCR;
+- per-plate reads: `eval/reads.tsv`;
+- training curves: `detector/train/results.csv`, `ocr/log.csv`;
+- speeds: `bench/bench.json`.
+
+The DCL evaluation set is left out: its fetch logs and per-plate reads are
+removed, because its licence (CC BY-NC-ND) does not allow sharing
+derivatives. Its aggregate scores remain.
+
+| Run | What it added | Notes |
+|---|---|---|
+| `run1` | CCPD, synthetic and pasted Indian plates | the reader's TensorRT build failed (old API) |
+| `run2` | real Indian photos and plate crops | |
+| `run3` | 3,844 extra real Indian scenes for the plate detector; vehicle fine-tune | **submitted model** (`models/`). The vehicle *test* score crashed after training: fixed, and scored again by `notebooks/check_kaggle.ipynb`. `ours_vs_paddle.md` was recomputed from the reads with the current `anpr.eval.compare`, which adds the fallback table |
+
+`run3_check` is the short check run on the final code: unit tests, ruff, black
+and pylint, and the vehicle test score of run 3's weights (`run3/vehicles/summary.json`).
+
+The tables in `docs/results.md` are rebuilt from these folders:
+
+```bash
+python3 tools/results_tables.py --run run1=runs/run1 --run run2=runs/run2 \
+    --run run3=runs/run3 --out docs/results.md
+```
+
+Compare our reader with PaddleOCR and the fallback rule:
+
+```bash
+PYTHONPATH=src python3 -m anpr.eval.compare --ours runs/run3/eval/reads.tsv \
+    --other runs/run3/eval_paddle/reads.tsv --out /tmp/ours_vs_paddle.md
+```

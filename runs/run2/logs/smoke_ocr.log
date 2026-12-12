@@ -1,0 +1,46 @@
+ccpd_val: 300 crops ready in 0s
+smoke_synth: 300 crops ready in 0s
+indian_real_val: 300 crops ready in 0s
+smoke_synth: 300 crops ready in 0s
+ccpd_test: 300 crops ready in 0s
+indian_real_test: 300 crops ready in 0s
+dcl_eval: 25 crops ready in 0s
+model: 1.66 M parameters, device cuda
+/tmp/code/src/anpr/train/ocr.py:271: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  schedule.step()
+{'epoch': 1, 'seconds': 6.6, 'lr': '1.18e-03', 'train_loss': 11.2347, 'smoke_synth_exact': 0.0}
+{'epoch': 2, 'seconds': 0.5, 'lr': '4.73e-06', 'train_loss': 4.8082, 'smoke_synth_exact': 0.0}
+{
+  "best_epoch": 1,
+  "parameters": 1661701,
+  "final": {
+    "smoke_synth": {
+      "count": 300,
+      "exact_match": 0.0
+    },
+    "ccpd_test": {
+      "count": 300,
+      "exact_match": 0.0
+    },
+    "indian_real_test": {
+      "count": 300,
+      "exact_match": 0.0
+    },
+    "dcl_eval": {
+      "count": 25,
+      "exact_match": 0.0
+    }
+  },
+  "train_crops": {
+    "ccpd_val": 300,
+    "smoke_synth": 300,
+    "indian_real_val": 300
+  },
+  "train_repeats": {
+    "ccpd_val": 1,
+    "smoke_synth": 1,
+    "indian_real_val": 2
+  }
+}
+/tmp/code/src/anpr/train/ocr.py:315: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(model, dummy, str(path), dynamo=False, **options)

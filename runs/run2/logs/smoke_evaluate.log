@@ -1,0 +1,243 @@
+
+[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n.pt to 'yolov8n.pt': 100% ━━━━━━━━━━━━ 6.2MB 68.9MB/s 0.1s
+ccpd {
+ "images": 12,
+ "plates": 12,
+ "plates_with_text": 12,
+ "box_ap50": 0.0,
+ "box_ap50_95": 0.0,
+ "recall_at_conf": 0.0,
+ "confidence": 0.25,
+ "end_to_end": {
+  "read_accuracy": 0.0,
+  "ci95": [
+   0.0,
+   0.2425
+  ],
+  "read_precision": NaN
+ },
+ "ocr_on_labelled_corners": {
+  "exact_match": 0.0,
+  "cer": 0.9027777777777778,
+  "ci95": [
+   0.0,
+   0.2425
+  ],
+  "edit_distance_0_1_2_3plus": {
+   "0": 0.0,
+   "1": 0.0,
+   "2": 0.0,
+   "3+": 1.0
+  }
+ },
+ "by_group": {
+  "ccpd_blur": {
+   "plates": 12,
+   "accuracy": 0.0,
+   "causes": {
+    "empty": 12
+   }
+  }
+ },
+ "by_group_labelled_corners": {
+  "ccpd_blur": {
+   "plates": 12,
+   "accuracy": 0.0,
+   "causes": {
+    "mixed": 7,
+    "missing_chars": 2,
+    "empty": 3
+   }
+  }
+ },
+ "by_height": {
+  "32-47 px": {
+   "plates": 2,
+   "accuracy": 0.0,
+   "causes": {
+    "empty": 2
+   }
+  },
+  "48+ px": {
+   "plates": 10,
+   "accuracy": 0.0,
+   "causes": {
+    "empty": 10
+   }
+  }
+ },
+ "failure_causes": {
+  "not_detected": 12
+ },
+ "top_confusions": []
+}
+indian_semi {
+ "images": 12,
+ "plates": 12,
+ "plates_with_text": 12,
+ "box_ap50": 0.0,
+ "box_ap50_95": 0.0,
+ "recall_at_conf": 0.0,
+ "confidence": 0.25,
+ "end_to_end": {
+  "read_accuracy": 0.0,
+  "ci95": [
+   0.0,
+   0.2425
+  ],
+  "read_precision": NaN,
+  "after_format_correction": 0.0,
+  "before_format_correction": 0.0
+ },
+ "ocr_on_labelled_corners": {
+  "exact_match": 0.0,
+  "cer": 0.9576271186440678,
+  "ci95": [
+   0.0,
+   0.2425
+  ],
+  "edit_distance_0_1_2_3plus": {
+   "0": 0.0,
+   "1": 0.0,
+   "2": 0.0,
+   "3+": 1.0
+  }
+ },
+ "by_group": {
+  "one_row": {
+   "plates": 7,
+   "accuracy": 0.0,
+   "causes": {
+    "empty": 7
+   }
+  },
+  "two_row": {
+   "plates": 5,
+   "accuracy": 0.0,
+   "causes": {
+    "empty": 5
+   }
+  }
+ },
+ "by_group_labelled_corners": {
+  "one_row": {
+   "plates": 7,
+   "accuracy": 0.0,
+   "causes": {
+    "mixed": 4,
+    "substitution": 1,
+    "missing_chars": 2
+   }
+  },
+  "two_row": {
+   "plates": 5,
+   "accuracy": 0.0,
+   "causes": {
+    "mixed": 4,
+    "empty": 1
+   }
+  }
+ },
+ "by_height": {
+  "48+ px": {
+   "plates": 12,
+   "accuracy": 0.0,
+   "causes": {
+    "empty": 12
+   }
+  }
+ },
+ "failure_causes": {
+  "not_detected": 12
+ },
+ "top_confusions": []
+}
+indian_real {
+ "images": 12,
+ "plates": 12,
+ "plates_with_text": 5,
+ "box_ap50": 0.0,
+ "box_ap50_95": 0.0,
+ "recall_at_conf": 0.0,
+ "confidence": 0.25,
+ "plates_inside_a_vehicle_box": 0.0,
+ "end_to_end": {
+  "read_accuracy": 0.0,
+  "ci95": [
+   0.0,
+   0.4345
+  ],
+  "read_precision": NaN,
+  "after_format_correction": 0.0,
+  "before_format_correction": 0.0
+ },
+ "ocr_on_labelled_corners": {
+  "exact_match": 0.0,
+  "cer": 0.9387755102040817,
+  "ci95": [
+   0.0,
+   0.4345
+  ],
+  "edit_distance_0_1_2_3plus": {
+   "0": 0.0,
+   "1": 0.0,
+   "2": 0.0,
+   "3+": 1.0
+  }
+ },
+ "by_group": {
+  "one_row": {
+   "plates": 5,
+   "accuracy": 0.0,
+   "causes": {
+    "empty": 5
+   }
+  }
+ },
+ "by_group_labelled_corners": {
+  "one_row": {
+   "plates": 5,
+   "accuracy": 0.0,
+   "causes": {
+    "mixed": 4,
+    "missing_chars": 1
+   }
+  }
+ },
+ "by_height": {
+  "16-23 px": {
+   "plates": 1,
+   "accuracy": 0.0,
+   "causes": {
+    "empty": 1
+   }
+  },
+  "24-31 px": {
+   "plates": 2,
+   "accuracy": 0.0,
+   "causes": {
+    "empty": 2
+   }
+  },
+  "32-47 px": {
+   "plates": 2,
+   "accuracy": 0.0,
+   "causes": {
+    "empty": 2
+   }
+  }
+ },
+ "failure_causes": {
+  "not_detected": 5
+ },
+ "top_confusions": []
+}
+dcl {
+ "images": 12,
+ "plates": 12,
+ "plates_with_text": 0,
+ "box_ap50": 0.0,
+ "box_ap50_95": 0.0,
+ "recall_at_conf": 0.0,
+ "confidence": 0.25
+}

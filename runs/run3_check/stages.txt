@@ -1,0 +1,5 @@
+gpu: ok
+install: ok
+tests: ok
+lint: ok
+vehicles: ok

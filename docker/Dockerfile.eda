@@ -1,0 +1,19 @@
+# EDA image (x86 or arm64): `docker compose run --rm eda` reports on whatever
+# datasets sit in ./data (see docker/eda.sh), or on a generated fixture if none.
+# The CCPD report needs only the standard library; Pillow and PyYAML (pinned)
+# build the Indian set from the raw Kaggle downloads.
+# For a fully pinned build, replace the tag with its digest: python:3.11-slim@sha256:...
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app/src
+
+RUN pip install --no-cache-dir pillow==10.4.0 pyyaml==6.0.2
+
+WORKDIR /app
+COPY src ./src
+COPY configs ./configs
+COPY docker/eda.sh ./eda.sh
+
+ENTRYPOINT ["sh", "/app/eda.sh"]

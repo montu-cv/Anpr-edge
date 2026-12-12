@@ -1,0 +1,9 @@
+wrote 13 fixture files to /tmp/tmp2qslcxc7/data
+12 images, 12 plates, 1 unreadable, 1 anomalies -> /tmp/tmp2qslcxc7/out/eda.html
+12 images, 12 plates, 1 unreadable, 1 anomalies -> /tmp/tmp2qslcxc7/out/eda.html
+5 images, 5 plates, 0 unreadable, 0 anomalies -> /tmp/tmp2qslcxc7/out/eda.html
+error: /tmp/tmp2qslcxc7/missing is not a folder
+wrote 7 fixture files to /tmp/tmpqxxefnwb/data
+7 images, 7 plates, 1 unreadable, 1 anomalies -> /tmp/tmpqxxefnwb/eda.html
+error: missing split file /tmp/tmpqxxefnwb/nowhere/train.txt
+98 passed, 0 skipped, 0 failed

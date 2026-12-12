@@ -1,0 +1,36 @@
+# Roboflow Universe projects searched for Indian plates (>= 150 images), fetched by tools/get_data.sh.
+# Each is CC BY 4.0 or public domain as its page declares (recorded in each download's manifest.json);
+# anpr.data.extra_plates keeps one copy per original photo.
+abduls-workspace-qwhgu/indian-license-plate-merged
+indian-number-plate-dataset/indian-number-plate-recognition-b8iqo
+plate-detection-ut6lg/indian-licence-plate-pvmxx
+vehicle-number-plate-detection/indian-number-plate-tyigk
+quobotic/indian-number-plate
+payals-workspace-gz1ub/indian-number-plate-detection-g7voe
+nivu/indian-license-plate-knte7
+bharani-ejlrn/indian-number-plate-detection
+aihelmet-brl8g/indian-number-plate-v1
+ishika-6qouz/indian-plate-chars
+licence-number-plate-india/licence-plate-jm79v
+sakshi-deshmukh-ym2xr/indian-plate
+yolomdata/indian-license
+yash-vishnoi/indian-anpr-sh7yg
+santhoshs-workspace-ghbee/indian-plate-detection-w4mw0
+license-plate-detection-khhkb/indian-license-plate-detection-6tmbr
+ayan-tvtud/indian-number-plate-vpgcg
+indian-number-plate-dataset/indian-number-plate-recognition-yq0xc
+yolox-qcftu/indian-number-plate-keeo5
+vehicle-license-plate/indian-vehicle-plate
+vishal-sharma-oiwmh/anpr-indian
+ananth11/indian-cars-number-plate
+lohiths-workspace-wuuaz/indian-plate-detector
+yolov5-fotiw/indian-license-plate-5n0vn
+coep-4emgc/indian-automatic-number-plate
+license-plate-3w6fl/indian-license-plate-h6fll
+ilpd/indian-licence-plate-detection
+license-plate-3w6fl/indian-license-plate-number
+dfg-xvxrv/indian-number-plate-recognition-t225z
+gagans-workspace-m1nby/anpr-indian-number-plates-3p1ij
+license-plate-3w6fl/indian-license-plate-toz3q
+myownworkspace-u0ctb/indian-number-plate-cczeb
+shalom-sonekar-lxeuy/indian-vehicle-number-plate-dete

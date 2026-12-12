@@ -1,0 +1,116 @@
+Ultralytics 8.4.234 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+[34m[1mengine/trainer: [0magnostic_nms=False, amp=True, angle=1.0, augment=False, auto_augment=randaugment, batch=32, bgr=0.0, box=7.5, cache=False, cfg=None, channels_last=None, classes=None, close_mosaic=10, cls=0.5, cls_pw=0.0, cls_remap=True, compile=False, conf=None, copy_paste=0.0, copy_paste_mode=flip, cos_lr=True, cutmix=0.0, data=/tmp/hetra_smoke/data.yaml, degrees=0.0, deterministic=True, device=0, dfl=1.5, dgrad=0.5, dis=6.0, distill_model=None, dlam=1.0, dlog=1.0, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=1, erasing=0.4, exist_ok=True, fliplr=0.5, flipud=0.0, format=torchscript, fraction=0.05, freeze=None, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=640, iou=None, kobj=1.0, line_width=None, lr0=0.01, lrf=0.01, mask_ratio=4, max_det=None, mixup=0.0, mode=train, model=yolov8n.pt, momentum=0.937, mosaic=1.0, multi_scale=0.0, name=train, nbs=64, nms=None, opset=None, optimize=False, optimizer=auto, overlap_mask=True, patience=15, perspective=0.0, plots=True, pose=12.0, pretrained=True, profile=False, project=/tmp/smoke/vehicles, quantize=None, rect=False, resume=False, retina_masks=True, rle=1.0, save=True, save_conf=False, save_crop=False, save_dir=/tmp/smoke/vehicles/train, save_frames=False, save_json=False, save_period=-1, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=detect, tile=False, tile_overlap=0.2, time=None, tracker=ultralytics-tracker.yaml, translate=0.1, val=True, verbose=True, vid_stride=1, visualize=False, warmup_bias_lr=0.1, warmup_epochs=3.0, warmup_momentum=0.8, weight_decay=0.0005, workers=8, workspace=None
+Overriding model.yaml nc=80 with nc=4
+
+                   from  n    params  module                                       arguments                     
+  0                  -1  1       464  ultralytics.nn.modules.conv.Conv             [3, 16, 3, 2]                 
+  1                  -1  1      4672  ultralytics.nn.modules.conv.Conv             [16, 32, 3, 2]                
+  2                  -1  1      7360  ultralytics.nn.modules.block.C2f             [32, 32, 1, True]             
+  3                  -1  1     18560  ultralytics.nn.modules.conv.Conv             [32, 64, 3, 2]                
+  4                  -1  2     49664  ultralytics.nn.modules.block.C2f             [64, 64, 2, True]             
+  5                  -1  1     73984  ultralytics.nn.modules.conv.Conv             [64, 128, 3, 2]               
+  6                  -1  2    197632  ultralytics.nn.modules.block.C2f             [128, 128, 2, True]           
+  7                  -1  1    295424  ultralytics.nn.modules.conv.Conv             [128, 256, 3, 2]              
+  8                  -1  1    460288  ultralytics.nn.modules.block.C2f             [256, 256, 1, True]           
+  9                  -1  1    164608  ultralytics.nn.modules.block.SPPF            [256, 256, 5]                 
+ 10                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 11             [-1, 6]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 12                  -1  1    148224  ultralytics.nn.modules.block.C2f             [384, 128, 1]                 
+ 13                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 14             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 15                  -1  1     37248  ultralytics.nn.modules.block.C2f             [192, 64, 1]                  
+ 16                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                
+ 17            [-1, 12]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 18                  -1  1    123648  ultralytics.nn.modules.block.C2f             [192, 128, 1]                 
+ 19                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+ 20             [-1, 9]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 21                  -1  1    493056  ultralytics.nn.modules.block.C2f             [384, 256, 1]                 
+ 22        [15, 18, 21]  1    752092  ultralytics.nn.modules.head.Detect           [4, 16, None, [64, 128, 256]] 
+Model summary: 129 layers, 3,011,628 parameters, 3,011,612 gradients, 8.2 GFLOPs
+
+Remapped 2/4 cls head rows from pretrained weights by class name
+Transferred 355/355 items from pretrained weights
+Freezing layer 'model.22.dfl.conv.weight'
+[34m[1mAMP: [0mrunning Automatic Mixed Precision (AMP) checks...
+[34m[1mAMP: [0mchecks passed ✅
+WARNING ⚠️ [34m[1mtrain: [0mSlow image access detected (ping: 0.3±0.0 ms, read: 3.8±0.3 MB/s, size: 103.6 KB). Use local storage instead of remote/mounted storage for better performance. See https://docs.ultralytics.com/guides/model-training-tips
+
+[K[34m[1mtrain: [0mScanning /tmp/hetra_smoke/labels/train... 7 images, 0 backgrounds, 0 corrupt: 12% ━╸────────── 7/54 20.5it/s 0.1s<2.3s
+[K[34m[1mtrain: [0mScanning /tmp/hetra_smoke/labels/train... 12 images, 0 backgrounds, 0 corrupt: 22% ━━╸───────── 12/54 27.6it/s 0.2s<1.5s
+[K[34m[1mtrain: [0mScanning /tmp/hetra_smoke/labels/train... 21 images, 0 backgrounds, 0 corrupt: 38% ━━━━╸─────── 21/54 45.0it/s 0.3s<0.7s
+[K[34m[1mtrain: [0mScanning /tmp/hetra_smoke/labels/train... 30 images, 0 backgrounds, 0 corrupt: 55% ━━━━━━╸───── 30/54 55.8it/s 0.4s<0.4s
+[K[34m[1mtrain: [0mScanning /tmp/hetra_smoke/labels/train... 38 images, 0 backgrounds, 0 corrupt: 70% ━━━━━━━━──── 38/54 56.0it/s 0.6s<0.3s
+[K[34m[1mtrain: [0mScanning /tmp/hetra_smoke/labels/train... 47 images, 0 backgrounds, 0 corrupt: 87% ━━━━━━━━━━── 47/54 62.5it/s 0.7s<0.1s
+[K[34m[1mtrain: [0mScanning /tmp/hetra_smoke/labels/train... 54 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 54/54 69.0it/s 0.8s
+[34m[1mtrain: [0mNew cache created: /tmp/hetra_smoke/labels/train.cache
+[34m[1malbumentations: [0mBlur(p=0.01, blur_limit=(3, 7)), MedianBlur(p=0.01, blur_limit=(3, 7)), ToGray(p=0.01, method='weighted_average', num_output_channels=3), CLAHE(p=0.01, clip_limit=(1.0, 4.0), tile_grid_size=(8, 8))
+WARNING ⚠️ [34m[1mval: [0mSlow image access detected (ping: 0.3±0.0 ms, read: 3.8±0.4 MB/s, size: 97.4 KB). Use local storage instead of remote/mounted storage for better performance. See https://docs.ultralytics.com/guides/model-training-tips
+
+[K[34m[1mval: [0mScanning /tmp/hetra_smoke/labels/val... 6 images, 0 backgrounds, 0 corrupt: 5% ╸─────────── 6/120 15.9it/s 0.1s<7.2s
+[K[34m[1mval: [0mScanning /tmp/hetra_smoke/labels/val... 13 images, 0 backgrounds, 0 corrupt: 10% ━─────────── 13/120 31.3it/s 0.2s<3.4s
+[K[34m[1mval: [0mScanning /tmp/hetra_smoke/labels/val... 20 images, 0 backgrounds, 0 corrupt: 16% ━━────────── 20/120 40.6it/s 0.3s<2.5s
+[K[34m[1mval: [0mScanning /tmp/hetra_smoke/labels/val... 26 images, 0 backgrounds, 0 corrupt: 21% ━━╸───────── 26/120 46.4it/s 0.4s<2.0s
+[K[34m[1mval: [0mScanning /tmp/hetra_smoke/labels/val... 33 images, 0 backgrounds, 0 corrupt: 27% ━━━───────── 33/120 51.0it/s 0.5s<1.7s
+[K[34m[1mval: [0mScanning /tmp/hetra_smoke/labels/val... 41 images, 0 backgrounds, 0 corrupt: 34% ━━━━──────── 41/120 56.9it/s 0.7s<1.4s
+[K[34m[1mval: [0mScanning /tmp/hetra_smoke/labels/val... 48 images, 0 backgrounds, 0 corrupt: 40% ━━━━╸─────── 48/120 58.4it/s 0.8s<1.2s
+[K[34m[1mval: [0mScanning /tmp/hetra_smoke/labels/val... 57 images, 0 backgrounds, 0 corrupt: 47% ━━━━━╸────── 57/120 61.0it/s 0.9s<1.0s
+[K[34m[1mval: [0mScanning /tmp/hetra_smoke/labels/val... 64 images, 0 backgrounds, 0 corrupt: 53% ━━━━━━────── 64/120 62.4it/s 1.0s<0.9s
+[K[34m[1mval: [0mScanning /tmp/hetra_smoke/labels/val... 73 images, 0 backgrounds, 0 corrupt: 60% ━━━━━━━───── 73/120 67.8it/s 1.1s<0.7s
+[K[34m[1mval: [0mScanning /tmp/hetra_smoke/labels/val... 79 images, 0 backgrounds, 0 corrupt: 65% ━━━━━━━╸──── 79/120 64.7it/s 1.2s<0.6s
+[K[34m[1mval: [0mScanning /tmp/hetra_smoke/labels/val... 86 images, 0 backgrounds, 0 corrupt: 71% ━━━━━━━━╸─── 86/120 63.7it/s 1.3s<0.5s
+[K[34m[1mval: [0mScanning /tmp/hetra_smoke/labels/val... 93 images, 0 backgrounds, 0 corrupt: 77% ━━━━━━━━━─── 93/120 63.8it/s 1.4s<0.4s
+[K[34m[1mval: [0mScanning /tmp/hetra_smoke/labels/val... 102 images, 0 backgrounds, 0 corrupt: 85% ━━━━━━━━━━── 102/120 67.2it/s 1.6s<0.3s
+[K[34m[1mval: [0mScanning /tmp/hetra_smoke/labels/val... 110 images, 0 backgrounds, 0 corrupt: 91% ━━━━━━━━━━━─ 110/120 60.7it/s 1.7s<0.2s
+[K[34m[1mval: [0mScanning /tmp/hetra_smoke/labels/val... 120 images, 0 backgrounds, 0 corrupt: 100% ━━━━━━━━━━━━ 120/120 66.0it/s 1.8s
+[34m[1mval: [0mNew cache created: /tmp/hetra_smoke/labels/val.cache
+[34m[1moptimizer:[0m 'optimizer=auto' found, ignoring 'lr0=0.01' and determining best 'optimizer' and 'lr0' automatically... 
+[34m[1moptimizer:[0m AdamW(lr=0.00125, momentum=0.9) with parameter groups 57 weight(decay=0.0), 64 weight(decay=0.0005), 63 bias(decay=0.0)
+Plotting labels to /tmp/smoke/vehicles/train/labels.jpg... 
+Using 54 train, 120 val images for fraction=0.05 at imgsz=640
+Using 2 dataloader workers
+Logging results to [1m/tmp/smoke/vehicles/train[0m
+Starting training for 1 epochs...
+Closing dataloader mosaic
+[34m[1malbumentations: [0mBlur(p=0.01, blur_limit=(3, 7)), MedianBlur(p=0.01, blur_limit=(3, 7)), ToGray(p=0.01, method='weighted_average', num_output_channels=3), CLAHE(p=0.01, clip_limit=(1.0, 4.0), tile_grid_size=(8, 8))
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+
+[K        1/1      3.54G      2.725      4.291      2.312        149        640: 0% ──────────── 0/2  2.5s
+[K        1/1      3.54G      2.725      4.291      2.312        149        640: 50% ━━━━━━────── 1/2 2.1it/s 2.6s<0.5s
+[K        1/1      3.67G      2.697       4.63      2.322         69        640: 50% ━━━━━━────── 1/2 1.5it/s 3.2s<0.7s
+[K        1/1      3.67G      2.697       4.63      2.322         69        640: 100% ━━━━━━━━━━━━ 2/2 1.6s/it 3.3s
+
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 50% ━━━━━━────── 1/2 8.0s/it 2.4s<8.0s
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 2/2 1.5s/it 2.9s
+                   all        120        450      0.241      0.381      0.297      0.108
+
+1 epochs completed in 0.003 hours.
+Optimizer stripped from /tmp/smoke/vehicles/train/weights/last.pt, 6.5MB
+Optimizer stripped from /tmp/smoke/vehicles/train/weights/best.pt, 6.5MB
+
+Validating /tmp/smoke/vehicles/train/weights/best.pt...
+Ultralytics 8.4.234 🚀 Python-3.13.16 torch-2.11.0+cu130 CUDA:0 (Tesla T4, 14912MiB)
+Model summary (fused): 73 layers, 3,133,436 parameters, 0 gradients, 8.6 GFLOPs
+
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 50% ━━━━━━────── 1/2 1.4s/it 0.4s<1.4s
+[K                 Class     Images  Instances      Box(P          R      mAP50  mAP50-95): 100% ━━━━━━━━━━━━ 2/2 2.2it/s 0.9s
+                   all        120        450      0.241      0.382      0.297      0.108
+                   car         78        153      0.794      0.784      0.795      0.226
+           two_wheeler        103        241     0.0212     0.0295     0.0233    0.00451
+         three_wheeler         35         40     0.0025      0.025   0.000446   0.000113
+                   bus         11         16      0.147      0.688      0.369      0.201
+Speed: 0.1ms preprocess, 3.8ms inference, 0.0ms loss, 1.0ms postprocess per image
+Results saved to [1m/tmp/smoke/vehicles/train[0m
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/tmp/code/src/anpr/train/vehicles.py", line 187, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/tmp/code/src/anpr/train/vehicles.py", line 179, in main
+    "fine_tuned": score(ours, images["test"], labels),
+                  ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/code/src/anpr/train/vehicles.py", line 140, in score
+    scored = [v[metric] for v in result.values() if v[metric] is not None]
+                                                    ~^^^^^^^^
+TypeError: 'float' object is not subscriptable

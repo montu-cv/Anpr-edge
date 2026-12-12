@@ -1,0 +1,18 @@
+## Reading only (correct plate corners given)
+
+| Test set | Group | Plates | Ours | PaddleOCR | Only ours right | Only PaddleOCR right |
+|---|---|---:|---:|---:|---:|---:|
+| ccpd | ccpd_blur | 12 | 0.0% | 8.3% | 0 | 1 |
+| indian_real | one_row | 5 | 0.0% | 100.0% | 0 | 5 |
+| indian_semi | one_row | 7 | 0.0% | 100.0% | 0 | 7 |
+| indian_semi | two_row | 5 | 0.0% | 100.0% | 0 | 5 |
+
+## Whole pipeline (our detector finds the plate)
+
+| Test set | Group | Plates | Ours | PaddleOCR | Only ours right | Only PaddleOCR right |
+|---|---|---:|---:|---:|---:|---:|
+| ccpd | ccpd_blur | 12 | 0.0% | 0.0% | 0 | 0 |
+| indian_real | one_row | 5 | 0.0% | 0.0% | 0 | 0 |
+| indian_semi | one_row | 7 | 0.0% | 0.0% | 0 | 0 |
+| indian_semi | two_row | 5 | 0.0% | 0.0% | 0 | 0 |
+

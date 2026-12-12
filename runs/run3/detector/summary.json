@@ -1,0 +1,11 @@
+{
+  "weights": "/kaggle/working/results/detector/train/weights/best.pt",
+  "test_images": "CCPD test sample, real plates, 640 px copies",
+  "box_ap50": 0.9842959772392443,
+  "box_ap50_95": 0.82994684881606,
+  "corner_ap50": 0.9842959772392443,
+  "corner_ap50_95": 0.9786756083603647,
+  "epochs": 25,
+  "imgsz": 640,
+  "seed": 0
+}

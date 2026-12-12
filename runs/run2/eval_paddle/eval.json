@@ -1,0 +1,737 @@
+{
+  "ccpd": {
+    "images": 1400,
+    "plates": 1200,
+    "plates_with_text": 1200,
+    "box_ap50": 0.9842983568885496,
+    "box_ap50_95": 0.8256500919470238,
+    "recall_at_conf": 0.9841666666666666,
+    "confidence": 0.25,
+    "false_plates_per_empty_image": 0.17,
+    "median_corner_error_in_plate_heights": 0.06349259860717757,
+    "end_to_end": {
+      "read_accuracy": 0.4875,
+      "ci95": [
+        0.4593,
+        0.5158
+      ],
+      "read_precision": 0.4920100925147183
+    },
+    "ocr_on_labelled_corners": {
+      "exact_match": 0.4925,
+      "cer": 0.19583333333333333,
+      "ci95": [
+        0.4643,
+        0.5208
+      ],
+      "edit_distance_0_1_2_3plus": {
+        "0": 0.4925,
+        "1": 0.24,
+        "2": 0.0925,
+        "3+": 0.175
+      }
+    },
+    "layout_accuracy_detector": 1.0,
+    "layout_accuracy_shape_rule": 0.7485182049110923,
+    "by_group": {
+      "ccpd_blur": {
+        "plates": 200,
+        "accuracy": 0.12,
+        "causes": {
+          "substitution": 22,
+          "mixed": 99,
+          "extra_chars": 43,
+          "lookalike": 5,
+          "empty": 5,
+          "missing_chars": 2
+        }
+      },
+      "ccpd_challenge": {
+        "plates": 200,
+        "accuracy": 0.285,
+        "causes": {
+          "empty": 6,
+          "extra_chars": 42,
+          "mixed": 60,
+          "lookalike": 11,
+          "substitution": 22,
+          "missing_chars": 2
+        }
+      },
+      "ccpd_db": {
+        "plates": 200,
+        "accuracy": 0.39,
+        "causes": {
+          "mixed": 52,
+          "extra_chars": 25,
+          "missing_chars": 9,
+          "substitution": 23,
+          "lookalike": 8,
+          "empty": 5
+        }
+      },
+      "ccpd_fn": {
+        "plates": 200,
+        "accuracy": 0.545,
+        "causes": {
+          "extra_chars": 31,
+          "substitution": 8,
+          "mixed": 31,
+          "lookalike": 14,
+          "missing_chars": 4,
+          "empty": 3
+        }
+      },
+      "ccpd_rotate": {
+        "plates": 200,
+        "accuracy": 0.745,
+        "causes": {
+          "mixed": 10,
+          "substitution": 9,
+          "extra_chars": 15,
+          "lookalike": 17
+        }
+      },
+      "ccpd_weather": {
+        "plates": 200,
+        "accuracy": 0.84,
+        "causes": {
+          "extra_chars": 13,
+          "lookalike": 17,
+          "mixed": 2
+        }
+      }
+    },
+    "by_group_labelled_corners": {
+      "ccpd_blur": {
+        "plates": 200,
+        "accuracy": 0.13,
+        "causes": {
+          "mixed": 103,
+          "extra_chars": 37,
+          "lookalike": 6,
+          "substitution": 26,
+          "missing_chars": 2
+        }
+      },
+      "ccpd_challenge": {
+        "plates": 200,
+        "accuracy": 0.32,
+        "causes": {
+          "mixed": 61,
+          "extra_chars": 42,
+          "lookalike": 13,
+          "substitution": 19,
+          "missing_chars": 1
+        }
+      },
+      "ccpd_db": {
+        "plates": 200,
+        "accuracy": 0.375,
+        "causes": {
+          "substitution": 28,
+          "missing_chars": 11,
+          "lookalike": 10,
+          "mixed": 53,
+          "extra_chars": 23
+        }
+      },
+      "ccpd_fn": {
+        "plates": 200,
+        "accuracy": 0.555,
+        "causes": {
+          "extra_chars": 37,
+          "substitution": 9,
+          "mixed": 27,
+          "lookalike": 13,
+          "missing_chars": 3
+        }
+      },
+      "ccpd_rotate": {
+        "plates": 200,
+        "accuracy": 0.755,
+        "causes": {
+          "mixed": 11,
+          "substitution": 8,
+          "extra_chars": 16,
+          "lookalike": 13,
+          "missing_chars": 1
+        }
+      },
+      "ccpd_weather": {
+        "plates": 200,
+        "accuracy": 0.82,
+        "causes": {
+          "extra_chars": 14,
+          "lookalike": 18,
+          "mixed": 1,
+          "substitution": 2,
+          "missing_chars": 1
+        }
+      }
+    },
+    "by_height": {
+      "24-31 px": {
+        "plates": 9,
+        "accuracy": 0.0,
+        "causes": {
+          "substitution": 1,
+          "extra_chars": 6,
+          "lookalike": 1,
+          "empty": 1
+        }
+      },
+      "32-47 px": {
+        "plates": 133,
+        "accuracy": 0.2556,
+        "causes": {
+          "extra_chars": 42,
+          "mixed": 34,
+          "substitution": 9,
+          "empty": 2,
+          "lookalike": 9,
+          "missing_chars": 3
+        }
+      },
+      "48+ px": {
+        "plates": 1058,
+        "accuracy": 0.5208,
+        "causes": {
+          "substitution": 74,
+          "mixed": 220,
+          "extra_chars": 121,
+          "lookalike": 62,
+          "empty": 16,
+          "missing_chars": 14
+        }
+      }
+    },
+    "failure_causes": {
+      "not_detected": 19,
+      "substitution": 84,
+      "mixed": 254,
+      "extra_chars": 169,
+      "lookalike": 72,
+      "missing_chars": 17
+    },
+    "top_confusions": [
+      [
+        "1",
+        "I",
+        63
+      ],
+      [
+        "0",
+        "O",
+        52
+      ],
+      [
+        "5",
+        "S",
+        27
+      ],
+      [
+        "A",
+        "1",
+        25
+      ],
+      [
+        "G",
+        "6",
+        22
+      ],
+      [
+        "7",
+        "T",
+        19
+      ],
+      [
+        "D",
+        "0",
+        17
+      ],
+      [
+        "A",
+        "4",
+        17
+      ],
+      [
+        "A",
+        "L",
+        17
+      ],
+      [
+        "3",
+        "S",
+        14
+      ],
+      [
+        "B",
+        "8",
+        13
+      ],
+      [
+        "Q",
+        "0",
+        12
+      ]
+    ]
+  },
+  "indian_semi": {
+    "images": 1158,
+    "plates": 1158,
+    "plates_with_text": 1158,
+    "box_ap50": 0.9895733948770752,
+    "box_ap50_95": 0.977638938233176,
+    "recall_at_conf": 0.9974093264248705,
+    "confidence": 0.25,
+    "median_corner_error_in_plate_heights": 0.03220449342745375,
+    "end_to_end": {
+      "read_accuracy": 0.9792746113989638,
+      "ci95": [
+        0.9693,
+        0.986
+      ],
+      "read_precision": 0.9775862068965517,
+      "after_format_correction": 0.9792746113989638,
+      "before_format_correction": 0.9792746113989638
+    },
+    "ocr_on_labelled_corners": {
+      "exact_match": 0.9784110535405872,
+      "cer": 0.0023199785848130633,
+      "ci95": [
+        0.9683,
+        0.9853
+      ],
+      "edit_distance_0_1_2_3plus": {
+        "0": 0.9784110535405872,
+        "1": 0.02072538860103627,
+        "2": 0.0008635578583765112,
+        "3+": 0.0
+      }
+    },
+    "layout_accuracy_detector": 0.9991341991341991,
+    "layout_accuracy_shape_rule": 0.9991341991341991,
+    "by_group": {
+      "one_row": {
+        "plates": 686,
+        "accuracy": 0.9752,
+        "causes": {
+          "mixed": 3,
+          "empty": 2,
+          "missing_chars": 5,
+          "extra_chars": 6,
+          "substitution": 1
+        }
+      },
+      "two_row": {
+        "plates": 472,
+        "accuracy": 0.9852,
+        "causes": {
+          "extra_chars": 3,
+          "empty": 1,
+          "lookalike": 1,
+          "missing_chars": 2
+        }
+      }
+    },
+    "by_group_labelled_corners": {
+      "one_row": {
+        "plates": 686,
+        "accuracy": 0.9708,
+        "causes": {
+          "missing_chars": 13,
+          "extra_chars": 5,
+          "substitution": 1,
+          "mixed": 1
+        }
+      },
+      "two_row": {
+        "plates": 472,
+        "accuracy": 0.9894,
+        "causes": {
+          "extra_chars": 3,
+          "lookalike": 2
+        }
+      }
+    },
+    "by_height": {
+      "24-31 px": {
+        "plates": 2,
+        "accuracy": 0.5,
+        "causes": {
+          "empty": 1
+        }
+      },
+      "32-47 px": {
+        "plates": 85,
+        "accuracy": 0.9882,
+        "causes": {
+          "empty": 1
+        }
+      },
+      "48+ px": {
+        "plates": 1071,
+        "accuracy": 0.9795,
+        "causes": {
+          "mixed": 3,
+          "extra_chars": 9,
+          "missing_chars": 7,
+          "empty": 1,
+          "lookalike": 1,
+          "substitution": 1
+        }
+      }
+    },
+    "failure_causes": {
+      "not_detected": 3,
+      "mixed": 3,
+      "extra_chars": 9,
+      "missing_chars": 7,
+      "lookalike": 1,
+      "substitution": 1
+    },
+    "top_confusions": [
+      [
+        "O",
+        "0",
+        1
+      ],
+      [
+        "1",
+        "H",
+        1
+      ]
+    ]
+  },
+  "indian_real": {
+    "images": 162,
+    "plates": 162,
+    "plates_with_text": 154,
+    "box_ap50": 0.9940526501575352,
+    "box_ap50_95": 0.6838257646269541,
+    "recall_at_conf": 0.9691358024691358,
+    "confidence": 0.25,
+    "end_to_end": {
+      "read_accuracy": 0.6818181818181818,
+      "ci95": [
+        0.6046,
+        0.7502
+      ],
+      "read_precision": 0.6687898089171974,
+      "after_format_correction": 0.7337662337662337,
+      "before_format_correction": 0.6818181818181818
+    },
+    "ocr_on_labelled_corners": {
+      "exact_match": 0.7597402597402597,
+      "cer": 0.048731642189586116,
+      "ci95": [
+        0.6865,
+        0.8204
+      ],
+      "edit_distance_0_1_2_3plus": {
+        "0": 0.7597402597402597,
+        "1": 0.12337662337662338,
+        "2": 0.05844155844155844,
+        "3+": 0.05844155844155844
+      }
+    },
+    "layout_accuracy_detector": 1.0,
+    "layout_accuracy_shape_rule": 0.9673202614379085,
+    "by_group": {
+      "one_row": {
+        "plates": 151,
+        "accuracy": 0.6887,
+        "causes": {
+          "missing_chars": 8,
+          "mixed": 9,
+          "empty": 1,
+          "lookalike": 9,
+          "substitution": 19,
+          "extra_chars": 1
+        }
+      },
+      "two_row": {
+        "plates": 3,
+        "accuracy": 0.3333,
+        "causes": {
+          "missing_chars": 2
+        }
+      }
+    },
+    "by_group_labelled_corners": {
+      "one_row": {
+        "plates": 151,
+        "accuracy": 0.755,
+        "causes": {
+          "mixed": 4,
+          "missing_chars": 2,
+          "substitution": 15,
+          "lookalike": 16
+        }
+      },
+      "two_row": {
+        "plates": 3,
+        "accuracy": 1.0,
+        "causes": {}
+      }
+    },
+    "by_height": {
+      "16-23 px": {
+        "plates": 36,
+        "accuracy": 0.8056,
+        "causes": {
+          "mixed": 1,
+          "missing_chars": 2,
+          "lookalike": 1,
+          "substitution": 3
+        }
+      },
+      "24-31 px": {
+        "plates": 23,
+        "accuracy": 0.6957,
+        "causes": {
+          "missing_chars": 1,
+          "substitution": 5,
+          "mixed": 1
+        }
+      },
+      "32-47 px": {
+        "plates": 33,
+        "accuracy": 0.6667,
+        "causes": {
+          "missing_chars": 2,
+          "mixed": 3,
+          "substitution": 3,
+          "lookalike": 2,
+          "extra_chars": 1
+        }
+      },
+      "48+ px": {
+        "plates": 31,
+        "accuracy": 0.6774,
+        "causes": {
+          "missing_chars": 4,
+          "empty": 1,
+          "mixed": 2,
+          "substitution": 3
+        }
+      },
+      "<16 px": {
+        "plates": 31,
+        "accuracy": 0.5484,
+        "causes": {
+          "lookalike": 6,
+          "substitution": 5,
+          "mixed": 2,
+          "missing_chars": 1
+        }
+      }
+    },
+    "failure_causes": {
+      "not_detected": 1,
+      "missing_chars": 10,
+      "mixed": 9,
+      "lookalike": 9,
+      "substitution": 19,
+      "extra_chars": 1
+    },
+    "top_confusions": [
+      [
+        "0",
+        "O",
+        17
+      ],
+      [
+        "9",
+        "S",
+        6
+      ],
+      [
+        "5",
+        "S",
+        5
+      ],
+      [
+        "B",
+        "8",
+        5
+      ],
+      [
+        "1",
+        "I",
+        3
+      ],
+      [
+        "M",
+        "H",
+        3
+      ],
+      [
+        "H",
+        "B",
+        3
+      ],
+      [
+        "1",
+        "L",
+        3
+      ],
+      [
+        "3",
+        "8",
+        2
+      ],
+      [
+        "B",
+        "H",
+        2
+      ],
+      [
+        "A",
+        "0",
+        1
+      ],
+      [
+        "0",
+        "C",
+        1
+      ]
+    ]
+  },
+  "dcl": {
+    "images": 47,
+    "plates": 52,
+    "plates_with_text": 25,
+    "box_ap50": 0.7280748267623524,
+    "box_ap50_95": 0.21900236196349948,
+    "recall_at_conf": 0.6730769230769231,
+    "confidence": 0.25,
+    "end_to_end": {
+      "read_accuracy": 0.32,
+      "ci95": [
+        0.172,
+        0.5159
+      ],
+      "read_precision": 0.5,
+      "after_format_correction": 0.32,
+      "before_format_correction": 0.32
+    },
+    "ocr_on_labelled_corners": {
+      "exact_match": 0.68,
+      "cer": 0.09090909090909091,
+      "ci95": [
+        0.4841,
+        0.828
+      ],
+      "edit_distance_0_1_2_3plus": {
+        "0": 0.68,
+        "1": 0.08,
+        "2": 0.12,
+        "3+": 0.12
+      }
+    },
+    "layout_accuracy_detector": 0.8125,
+    "layout_accuracy_shape_rule": 0.875,
+    "by_group": {
+      "one_row": {
+        "plates": 14,
+        "accuracy": 0.3571,
+        "causes": {
+          "mixed": 2,
+          "missing_chars": 2,
+          "empty": 4,
+          "extra_chars": 1
+        }
+      },
+      "two_row": {
+        "plates": 11,
+        "accuracy": 0.2727,
+        "causes": {
+          "empty": 5,
+          "missing_chars": 2,
+          "mixed": 1
+        }
+      }
+    },
+    "by_group_labelled_corners": {
+      "one_row": {
+        "plates": 14,
+        "accuracy": 0.7857,
+        "causes": {
+          "lookalike": 1,
+          "mixed": 2
+        }
+      },
+      "two_row": {
+        "plates": 11,
+        "accuracy": 0.5455,
+        "causes": {
+          "missing_chars": 2,
+          "substitution": 2,
+          "mixed": 1
+        }
+      }
+    },
+    "by_height": {
+      "16-23 px": {
+        "plates": 1,
+        "accuracy": 0.0,
+        "causes": {
+          "empty": 1
+        }
+      },
+      "32-47 px": {
+        "plates": 3,
+        "accuracy": 0.0,
+        "causes": {
+          "empty": 2,
+          "mixed": 1
+        }
+      },
+      "48+ px": {
+        "plates": 21,
+        "accuracy": 0.381,
+        "causes": {
+          "empty": 6,
+          "missing_chars": 4,
+          "extra_chars": 1,
+          "mixed": 2
+        }
+      }
+    },
+    "failure_causes": {
+      "not_detected": 9,
+      "mixed": 3,
+      "missing_chars": 4,
+      "extra_chars": 1
+    },
+    "top_confusions": [
+      [
+        "F",
+        "M",
+        1
+      ],
+      [
+        "4",
+        "1",
+        1
+      ],
+      [
+        "7",
+        "1",
+        1
+      ],
+      [
+        "4",
+        "0",
+        1
+      ],
+      [
+        "1",
+        "I",
+        1
+      ]
+    ]
+  }
+}

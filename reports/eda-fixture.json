@@ -1,0 +1,98 @@
+{
+  "images": 20,
+  "plates": 20,
+  "parse_errors": 1,
+  "anomalies": 1,
+  "leaked_groups": 0,
+  "leaked_images_by_split": {
+    "test": 0,
+    "train": 0,
+    "val": 0
+  },
+  "leaked_group_examples": [],
+  "by_source_split": {
+    "ccpd/test": 5,
+    "ccpd/train": 11,
+    "ccpd/val": 4
+  },
+  "by_subset": {
+    "ccpd/ccpd_base": 10,
+    "ccpd/ccpd_blur": 10
+  },
+  "layouts": {
+    "ccpd/one_row": 20
+  },
+  "vehicle_classes": {},
+  "resolutions": {
+    "720x1160": 20
+  },
+  "plates_per_image": {
+    "1": 20
+  },
+  "text_lengths": {
+    "7": 20
+  },
+  "char_counts": {
+    "0": 2,
+    "1": 6,
+    "2": 4,
+    "3": 2,
+    "4": 1,
+    "5": 1,
+    "6": 3,
+    "7": 3,
+    "8": 2,
+    "9": 3,
+    "A": 5,
+    "B": 3,
+    "C": 5,
+    "D": 4,
+    "E": 3,
+    "F": 4,
+    "G": 5,
+    "H": 4,
+    "J": 1,
+    "K": 1,
+    "L": 5,
+    "M": 3,
+    "N": 5,
+    "P": 2,
+    "Q": 3,
+    "R": 5,
+    "S": 5,
+    "T": 6,
+    "U": 3,
+    "V": 8,
+    "W": 4,
+    "X": 3,
+    "Y": 5,
+    "Z": 1
+  },
+  "other_chars": {
+    "云": 1,
+    "京": 1,
+    "冀": 1,
+    "吉": 3,
+    "学": 1,
+    "津": 1,
+    "浙": 1,
+    "蒙": 1,
+    "警": 2,
+    "豫": 1,
+    "辽": 1,
+    "鄂": 2,
+    "闽": 2,
+    "陕": 1,
+    "青": 1
+  },
+  "anomaly_kinds": {
+    "corner outside image": 1
+  },
+  "plate_height_quantiles": {
+    "p5": 35.69,
+    "p25": 44.1,
+    "p50": 62.0,
+    "p75": 81.0,
+    "p95": 97.02
+  }
+}

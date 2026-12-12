@@ -1,0 +1,11 @@
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+{
+  "images": 3844,
+  "boxes": 4062,
+  "by_detector": 3308,
+  "by_shape": 754,
+  "dropped_images": 1636,
+  "two_row": 821
+}

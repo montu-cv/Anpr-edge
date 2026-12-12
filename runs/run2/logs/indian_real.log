@@ -1,0 +1,13 @@
+/tmp/code/src/anpr/data/indian_real.py:193: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+{
+  "crops_train": 2477,
+  "photos_train": 1254,
+  "crops_val": 341,
+  "photos_val": 176,
+  "crops_test": 320,
+  "test_photos": 162,
+  "duplicate_photos_dropped": 278,
+  "dcl_lookalikes_dropped": 1,
+  "repeat": 3
+}

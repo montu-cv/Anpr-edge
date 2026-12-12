@@ -1,0 +1,41 @@
+[project]
+name = "anpr-edge"
+version = "0.1.0"
+description = "Reference ANPR evaluation, post-processing and data utilities (stdlib only)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"  # summary lines describe what a function returns, as in the Google guide
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+
+[tool.pylint.format]
+max-line-length = 100
+
+[tool.pylint."messages control"]
+# Names like x1, F, k are kept from the maths; training scripts take many settings.
+disable = ["C0103", "R0902", "R0903", "R0911", "R0912", "R0913", "R0914", "R0915", "R0917"]
+
+[tool.pylint.typecheck]
+# Pillow 10 creates these constants at import time, so pylint cannot see them.
+generated-members = ["Image\\.(BILINEAR|BICUBIC|LANCZOS|NEAREST|QUAD|PERSPECTIVE)"]
+
+[tool.pylint.similarities]
+min-similarity-lines = 8  # argparse endings are alike in every script

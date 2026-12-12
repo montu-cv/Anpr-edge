@@ -1,0 +1,92 @@
+ccpd_train: 14247 crops ready in 6s
+synth_train: 40000 crops ready in 17s
+indian_real_train: 2477 crops ready in 2s
+ccpd_val: 1000 crops ready in 0s
+synth_val: 3000 crops ready in 1s
+indian_real_val: 341 crops ready in 0s
+ccpd_test: 1800 crops ready in 1s
+indian_real_test: 320 crops ready in 0s
+dcl_eval: 25 crops ready in 0s
+model: 1.66 M parameters, device cuda
+{'epoch': 1, 'seconds': 28.2, 'lr': '2.09e-04', 'train_loss': 6.1859, 'ccpd_val_exact': 0.0, 'synth_val_exact': 0.0, 'indian_real_val_exact': 0.0}
+{'epoch': 2, 'seconds': 28.6, 'lr': '5.61e-04', 'train_loss': 2.9695, 'ccpd_val_exact': 0.067, 'synth_val_exact': 0.0003, 'indian_real_val_exact': 0.0}
+{'epoch': 3, 'seconds': 31.4, 'lr': '1.04e-03', 'train_loss': 0.4523, 'ccpd_val_exact': 0.887, 'synth_val_exact': 0.8323, 'indian_real_val_exact': 0.5337}
+{'epoch': 4, 'seconds': 32.1, 'lr': '1.52e-03', 'train_loss': 0.1755, 'ccpd_val_exact': 0.898, 'synth_val_exact': 0.8733, 'indian_real_val_exact': 0.563}
+{'epoch': 5, 'seconds': 30.4, 'lr': '1.87e-03', 'train_loss': 0.129, 'ccpd_val_exact': 0.94, 'synth_val_exact': 0.9107, 'indian_real_val_exact': 0.5543}
+{'epoch': 6, 'seconds': 31.9, 'lr': '2.00e-03', 'train_loss': 0.1028, 'ccpd_val_exact': 0.982, 'synth_val_exact': 0.922, 'indian_real_val_exact': 0.5425}
+{'epoch': 7, 'seconds': 30.9, 'lr': '2.00e-03', 'train_loss': 0.0839, 'ccpd_val_exact': 0.969, 'synth_val_exact': 0.937, 'indian_real_val_exact': 0.5836}
+{'epoch': 8, 'seconds': 31.4, 'lr': '1.98e-03', 'train_loss': 0.0725, 'ccpd_val_exact': 0.979, 'synth_val_exact': 0.931, 'indian_real_val_exact': 0.5982}
+{'epoch': 9, 'seconds': 31.4, 'lr': '1.96e-03', 'train_loss': 0.0651, 'ccpd_val_exact': 0.989, 'synth_val_exact': 0.934, 'indian_real_val_exact': 0.5806}
+{'epoch': 10, 'seconds': 31.1, 'lr': '1.93e-03', 'train_loss': 0.0597, 'ccpd_val_exact': 0.984, 'synth_val_exact': 0.9397, 'indian_real_val_exact': 0.6158}
+{'epoch': 11, 'seconds': 31.1, 'lr': '1.90e-03', 'train_loss': 0.0569, 'ccpd_val_exact': 0.982, 'synth_val_exact': 0.943, 'indian_real_val_exact': 0.6305}
+{'epoch': 12, 'seconds': 30.9, 'lr': '1.85e-03', 'train_loss': 0.0525, 'ccpd_val_exact': 0.986, 'synth_val_exact': 0.9433, 'indian_real_val_exact': 0.6246}
+{'epoch': 13, 'seconds': 31.0, 'lr': '1.80e-03', 'train_loss': 0.0485, 'ccpd_val_exact': 0.993, 'synth_val_exact': 0.9467, 'indian_real_val_exact': 0.6188}
+{'epoch': 14, 'seconds': 31.1, 'lr': '1.74e-03', 'train_loss': 0.0473, 'ccpd_val_exact': 0.986, 'synth_val_exact': 0.939, 'indian_real_val_exact': 0.6041}
+{'epoch': 15, 'seconds': 31.3, 'lr': '1.67e-03', 'train_loss': 0.0459, 'ccpd_val_exact': 0.991, 'synth_val_exact': 0.95, 'indian_real_val_exact': 0.6217}
+{'epoch': 16, 'seconds': 31.3, 'lr': '1.60e-03', 'train_loss': 0.0415, 'ccpd_val_exact': 0.987, 'synth_val_exact': 0.9507, 'indian_real_val_exact': 0.6334}
+{'epoch': 17, 'seconds': 31.3, 'lr': '1.53e-03', 'train_loss': 0.0413, 'ccpd_val_exact': 0.991, 'synth_val_exact': 0.9537, 'indian_real_val_exact': 0.607}
+{'epoch': 18, 'seconds': 31.3, 'lr': '1.45e-03', 'train_loss': 0.0381, 'ccpd_val_exact': 0.992, 'synth_val_exact': 0.9547, 'indian_real_val_exact': 0.6569}
+{'epoch': 19, 'seconds': 30.9, 'lr': '1.36e-03', 'train_loss': 0.0376, 'ccpd_val_exact': 0.993, 'synth_val_exact': 0.954, 'indian_real_val_exact': 0.651}
+{'epoch': 20, 'seconds': 31.3, 'lr': '1.27e-03', 'train_loss': 0.0358, 'ccpd_val_exact': 0.992, 'synth_val_exact': 0.9547, 'indian_real_val_exact': 0.6305}
+{'epoch': 21, 'seconds': 31.3, 'lr': '1.18e-03', 'train_loss': 0.0329, 'ccpd_val_exact': 0.991, 'synth_val_exact': 0.953, 'indian_real_val_exact': 0.6188}
+{'epoch': 22, 'seconds': 31.4, 'lr': '1.09e-03', 'train_loss': 0.032, 'ccpd_val_exact': 0.993, 'synth_val_exact': 0.953, 'indian_real_val_exact': 0.6158}
+{'epoch': 23, 'seconds': 31.1, 'lr': '1.00e-03', 'train_loss': 0.0299, 'ccpd_val_exact': 0.993, 'synth_val_exact': 0.954, 'indian_real_val_exact': 0.6276}
+{'epoch': 24, 'seconds': 31.1, 'lr': '9.07e-04', 'train_loss': 0.0289, 'ccpd_val_exact': 0.992, 'synth_val_exact': 0.9593, 'indian_real_val_exact': 0.6276}
+{'epoch': 25, 'seconds': 31.2, 'lr': '8.16e-04', 'train_loss': 0.0268, 'ccpd_val_exact': 0.994, 'synth_val_exact': 0.9577, 'indian_real_val_exact': 0.6276}
+{'epoch': 26, 'seconds': 30.9, 'lr': '7.26e-04', 'train_loss': 0.0253, 'ccpd_val_exact': 0.996, 'synth_val_exact': 0.9613, 'indian_real_val_exact': 0.6246}
+{'epoch': 27, 'seconds': 30.9, 'lr': '6.38e-04', 'train_loss': 0.0244, 'ccpd_val_exact': 0.994, 'synth_val_exact': 0.959, 'indian_real_val_exact': 0.6422}
+{'epoch': 28, 'seconds': 31.1, 'lr': '5.54e-04', 'train_loss': 0.0228, 'ccpd_val_exact': 0.993, 'synth_val_exact': 0.9597, 'indian_real_val_exact': 0.6217}
+{'epoch': 29, 'seconds': 31.4, 'lr': '4.73e-04', 'train_loss': 0.0209, 'ccpd_val_exact': 0.993, 'synth_val_exact': 0.9627, 'indian_real_val_exact': 0.6481}
+{'epoch': 30, 'seconds': 31.4, 'lr': '3.97e-04', 'train_loss': 0.0196, 'ccpd_val_exact': 0.995, 'synth_val_exact': 0.9647, 'indian_real_val_exact': 0.6276}
+{'epoch': 31, 'seconds': 31.0, 'lr': '3.26e-04', 'train_loss': 0.0188, 'ccpd_val_exact': 0.994, 'synth_val_exact': 0.9633, 'indian_real_val_exact': 0.6334}
+{'epoch': 32, 'seconds': 31.1, 'lr': '2.61e-04', 'train_loss': 0.0174, 'ccpd_val_exact': 0.993, 'synth_val_exact': 0.9657, 'indian_real_val_exact': 0.61}
+{'epoch': 33, 'seconds': 31.4, 'lr': '2.02e-04', 'train_loss': 0.016, 'ccpd_val_exact': 0.995, 'synth_val_exact': 0.964, 'indian_real_val_exact': 0.6422}
+{'epoch': 34, 'seconds': 31.1, 'lr': '1.50e-04', 'train_loss': 0.015, 'ccpd_val_exact': 0.996, 'synth_val_exact': 0.966, 'indian_real_val_exact': 0.6657}
+{'epoch': 35, 'seconds': 30.9, 'lr': '1.05e-04', 'train_loss': 0.015, 'ccpd_val_exact': 0.995, 'synth_val_exact': 0.9653, 'indian_real_val_exact': 0.6628}
+{'epoch': 36, 'seconds': 30.9, 'lr': '6.74e-05', 'train_loss': 0.0136, 'ccpd_val_exact': 0.995, 'synth_val_exact': 0.967, 'indian_real_val_exact': 0.6628}
+{'epoch': 37, 'seconds': 31.0, 'lr': '3.81e-05', 'train_loss': 0.0138, 'ccpd_val_exact': 0.995, 'synth_val_exact': 0.9683, 'indian_real_val_exact': 0.6686}
+{'epoch': 38, 'seconds': 31.0, 'lr': '1.70e-05', 'train_loss': 0.0138, 'ccpd_val_exact': 0.995, 'synth_val_exact': 0.969, 'indian_real_val_exact': 0.6569}
+{'epoch': 39, 'seconds': 31.1, 'lr': '4.24e-06', 'train_loss': 0.0129, 'ccpd_val_exact': 0.995, 'synth_val_exact': 0.9683, 'indian_real_val_exact': 0.6569}
+{'epoch': 40, 'seconds': 31.1, 'lr': '8.05e-09', 'train_loss': 0.0129, 'ccpd_val_exact': 0.995, 'synth_val_exact': 0.9683, 'indian_real_val_exact': 0.6628}
+{
+  "best_epoch": 37,
+  "parameters": 1661701,
+  "final": {
+    "ccpd_val": {
+      "count": 1000,
+      "exact_match": 0.995
+    },
+    "synth_val": {
+      "count": 3000,
+      "exact_match": 0.9683333333333334
+    },
+    "indian_real_val": {
+      "count": 341,
+      "exact_match": 0.6686217008797654
+    },
+    "ccpd_test": {
+      "count": 1800,
+      "exact_match": 0.7066666666666667
+    },
+    "indian_real_test": {
+      "count": 320,
+      "exact_match": 0.74375
+    },
+    "dcl_eval": {
+      "count": 25,
+      "exact_match": 0.4
+    }
+  },
+  "train_crops": {
+    "ccpd_train": 14247,
+    "synth_train": 40000,
+    "indian_real_train": 2477
+  },
+  "train_repeats": {
+    "ccpd_train": 1,
+    "synth_train": 1,
+    "indian_real_train": 8
+  }
+}
+/tmp/code/src/anpr/train/ocr.py:275: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(model, dummy, str(path), dynamo=False, **options)

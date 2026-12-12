@@ -1,0 +1,40 @@
+{
+  "best_epoch": 37,
+  "parameters": 1661701,
+  "final": {
+    "ccpd_val": {
+      "count": 1000,
+      "exact_match": 0.995
+    },
+    "synth_val": {
+      "count": 3000,
+      "exact_match": 0.9683333333333334
+    },
+    "indian_real_val": {
+      "count": 341,
+      "exact_match": 0.6686217008797654
+    },
+    "ccpd_test": {
+      "count": 1800,
+      "exact_match": 0.7066666666666667
+    },
+    "indian_real_test": {
+      "count": 320,
+      "exact_match": 0.74375
+    },
+    "dcl_eval": {
+      "count": 25,
+      "exact_match": 0.4
+    }
+  },
+  "train_crops": {
+    "ccpd_train": 14247,
+    "synth_train": 40000,
+    "indian_real_train": 2477
+  },
+  "train_repeats": {
+    "ccpd_train": 1,
+    "synth_train": 1,
+    "indian_real_train": 8
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "gpu": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "note": "measured on this GPU, not on an Orin",
+  "ocr": {
+    "pytorch_fp32": {
+      "exact_match": 0.9765,
+      "plates_scored": 2000,
+      "speed": [
+        {
+          "batch": 1,
+          "runs": 300,
+          "mean_ms": 1.162,
+          "p50_ms": 1.14,
+          "p99_ms": 1.52,
+          "per_second": 860.4
+        },
+        {
+          "batch": 8,
+          "runs": 300,
+          "mean_ms": 2.704,
+          "p50_ms": 2.696,
+          "p99_ms": 2.799,
+          "per_second": 2958.6
+        }
+      ]
+    },
+    "pytorch_fp16": {
+      "exact_match": 0.9765,
+      "plates_scored": 2000,
+      "speed": [
+        {
+          "batch": 1,
+          "runs": 300,
+          "mean_ms": 1.597,
+          "p50_ms": 1.571,
+          "p99_ms": 1.913,
+          "per_second": 626.2
+        },
+        {
+          "batch": 8,
+          "runs": 300,
+          "mean_ms": 1.556,
+          "p50_ms": 1.534,
+          "p99_ms": 1.913,
+          "per_second": 5140.5
+        }
+      ]
+    },
+    "tensorrt_fp16": {
+      "exact_match": 0.977,
+      "plates_scored": 2000,
+      "speed": [
+        {
+          "batch": 1,
+          "runs": 300,
+          "mean_ms": 0.396,
+          "p50_ms": 0.386,
+          "p99_ms": 0.494,
+          "per_second": 2524.0
+        },
+        {
+          "batch": 8,
+          "runs": 300,
+          "mean_ms": 0.505,
+          "p50_ms": 0.511,
+          "p99_ms": 0.585,
+          "per_second": 15845.4
+        }
+      ]
+    }
+  },
+  "detector": {
+    "pytorch_fp32": {
+      "box_ap50": 0.9842959772392443,
+      "box_ap50_95": 0.82994684881606,
+      "corner_ap50_95": 0.9786756083603647,
+      "ms_per_image": {
+        "preprocess": 0.85,
+        "inference": 8.187,
+        "loss": 0.008,
+        "postprocess": 0.918
+      }
+    },
+    "tensorrt_fp16": {
+      "box_ap50": 0.9846854282060921,
+      "box_ap50_95": 0.8305280122066732,
+      "corner_ap50_95": 0.9790069957566491,
+      "ms_per_image": {
+        "preprocess": 1.136,
+        "inference": 2.882,
+        "loss": 0.014,
+        "postprocess": 1.163
+      }
+    },
+    "tensorrt_int8": {
+      "box_ap50": 0.984180075060333,
+      "box_ap50_95": 0.827605478022311,
+      "corner_ap50_95": 0.9783659978462588,
+      "ms_per_image": {
+        "preprocess": 1.109,
+        "inference": 2.92,
+        "loss": 0.013,
+        "postprocess": 1.115
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "best_epoch": 36,
+  "parameters": 1661701,
+  "final": {
+    "ccpd_val": {
+      "count": 1000,
+      "exact_match": 0.997
+    },
+    "synth_val": {
+      "count": 3000,
+      "exact_match": 0.9693333333333334
+    },
+    "ccpd_test": {
+      "count": 1800,
+      "exact_match": 0.7277777777777777
+    },
+    "dcl_eval": {
+      "count": 25,
+      "exact_match": 0.12
+    }
+  },
+  "train_crops": {
+    "ccpd_train": 14247,
+    "synth_train": 40000
+  }
+}

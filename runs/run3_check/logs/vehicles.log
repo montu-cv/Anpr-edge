@@ -1,0 +1,61 @@
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+
+[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n.pt to 'yolov8n.pt': 10% ━─────────── 656.0KB/6.2MB 6.3MB/s 0.1s<0.9s
+[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n.pt to 'yolov8n.pt': 27% ━━━───────── 1.7/6.2MB 10.9MB/s 0.2s<0.4s
+[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n.pt to 'yolov8n.pt': 54% ━━━━━━╸───── 3.4/6.2MB 16.5MB/s 0.3s<0.2s
+[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n.pt to 'yolov8n.pt': 93% ━━━━━━━━━━━─ 5.8/6.2MB 24.5MB/s 0.4s<0.0s
+[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n.pt to 'yolov8n.pt': 100% ━━━━━━━━━━━━ 6.2MB 15.1MB/s 0.4s
+{
+  "test_frames": 216,
+  "train_frames": 1082,
+  "fine_tuned": {
+    "car": {
+      "objects": 372,
+      "ap50": 0.9676,
+      "ap50_95": 0.5599
+    },
+    "two_wheeler": {
+      "objects": 578,
+      "ap50": 0.9582,
+      "ap50_95": 0.4157
+    },
+    "three_wheeler": {
+      "objects": 96,
+      "ap50": 0.9596,
+      "ap50_95": 0.5518
+    },
+    "bus": {
+      "objects": 50,
+      "ap50": 0.9825,
+      "ap50_95": 0.6324
+    },
+    "mean_ap50": 0.967,
+    "mean_ap50_95": 0.5399
+  },
+  "coco_yolov8n": {
+    "car": {
+      "objects": 372,
+      "ap50": 0.6696,
+      "ap50_95": 0.1767
+    },
+    "two_wheeler": {
+      "objects": 578,
+      "ap50": 0.0859,
+      "ap50_95": 0.0139
+    },
+    "three_wheeler": {
+      "objects": 96,
+      "ap50": 0.0,
+      "ap50_95": 0.0
+    },
+    "bus": {
+      "objects": 50,
+      "ap50": 0.4027,
+      "ap50_95": 0.2035
+    },
+    "mean_ap50": 0.2895,
+    "mean_ap50_95": 0.0985
+  }
+}

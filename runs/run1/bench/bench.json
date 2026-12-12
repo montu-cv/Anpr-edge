@@ -1,0 +1,89 @@
+{
+  "gpu": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "note": "measured on this GPU, not on an Orin",
+  "ocr": {
+    "tensorrt_fp16": {
+      "error": "AttributeError: type object 'tensorrt_bindings.tensorrt.BuilderFlag' has no attribute 'FP16'"
+    },
+    "pytorch_fp32": {
+      "exact_match": 0.9785,
+      "plates_scored": 2000,
+      "speed": [
+        {
+          "batch": 1,
+          "runs": 300,
+          "mean_ms": 1.191,
+          "p50_ms": 1.171,
+          "p99_ms": 1.937,
+          "per_second": 839.8
+        },
+        {
+          "batch": 8,
+          "runs": 300,
+          "mean_ms": 2.481,
+          "p50_ms": 2.466,
+          "p99_ms": 2.777,
+          "per_second": 3224.0
+        }
+      ]
+    },
+    "pytorch_fp16": {
+      "exact_match": 0.978,
+      "plates_scored": 2000,
+      "speed": [
+        {
+          "batch": 1,
+          "runs": 300,
+          "mean_ms": 1.607,
+          "p50_ms": 1.573,
+          "p99_ms": 2.322,
+          "per_second": 622.3
+        },
+        {
+          "batch": 8,
+          "runs": 300,
+          "mean_ms": 1.503,
+          "p50_ms": 1.488,
+          "p99_ms": 1.78,
+          "per_second": 5321.0
+        }
+      ]
+    }
+  },
+  "detector": {
+    "pytorch_fp32": {
+      "box_ap50": 0.9845568529492513,
+      "box_ap50_95": 0.843197701884324,
+      "corner_ap50_95": 0.9795361441310305,
+      "ms_per_image": {
+        "preprocess": 0.911,
+        "inference": 8.749,
+        "loss": 0.008,
+        "postprocess": 0.979
+      }
+    },
+    "tensorrt_fp16": {
+      "box_ap50": 0.9843164946392602,
+      "box_ap50_95": 0.8414294053566522,
+      "corner_ap50_95": 0.9810768741973039,
+      "ms_per_image": {
+        "preprocess": 1.118,
+        "inference": 3.008,
+        "loss": 0.014,
+        "postprocess": 1.238
+      }
+    },
+    "tensorrt_int8": {
+      "box_ap50": 0.9839398377091357,
+      "box_ap50_95": 0.841844722274911,
+      "corner_ap50_95": 0.9762113001882649,
+      "ms_per_image": {
+        "preprocess": 1.174,
+        "inference": 3.183,
+        "loss": 0.015,
+        "postprocess": 1.224
+      }
+    }
+  }
+}
