@@ -2,7 +2,8 @@
 
 ``train_kaggle.ipynb`` runs the whole training and evaluation;
 ``check_kaggle.ipynb`` only runs the tests, the style checks and the vehicle score;
-``video_kaggle.ipynb`` runs the video engine and measures how many cameras fit.
+``video_kaggle.ipynb`` runs the video engine and measures how many cameras fit;
+``reader_kaggle.ipynb`` retrains the reader on misplaced corners and compares it.
 """
 
 from __future__ import annotations
@@ -369,6 +370,92 @@ print(done)""",
 ]
 
 
+# Retrain the reader with misplaced corners; keep it only if validation says so.
+READER_CELLS = [
+    (
+        "markdown",
+        """# ANPR: reader trained on misplaced corners
+
+The run-3 reader fails when the detector's corners are off (report, §6.4). This run trains
+it again with extra copies of every crop cut with corners off by up to 25% of the plate
+height, then decides **on validation crops only** whether it replaces the current reader
+(`anpr.train.corner_test`). Both readers are then scored end to end on the test sets with
+the run-3 plate detector, for the report.
+**Input:** `anpr-data`, `anpr-code`, `anpr-models` and the three public Indian plate datasets.""",
+    ),
+    (
+        "code",
+        HEAD
+        + FINDERS
+        + INPUTS
+        + """MODELS = Path('/tmp/models')
+print('anpr_models <-', copy_tree(find_input('anpr_models'), MODELS), 'files', flush=True)
+"""
+        + STAGE,
+    ),
+    (
+        "code",
+        """R = WORK / 'results'
+stage('gpu', 'nvidia-smi', must=True)
+stage('install', f'{PY} -m pip install -q ultralytics onnx onnxslim onnxscript huggingface_hub',
+      must=True)
+stage('tests', f'cd {CODE} && {PY} tools/run_tests.py')
+"""
+        + LINT
+        + """
+# The same data preparation as the training run (DCL: evaluation only, never saved).
+DCL = Path('/tmp/dcl')
+stage('dcl', f\'\'\'{PY} -c "
+from huggingface_hub import snapshot_download
+snapshot_download('Dataclusterlabspvtltd/indian-number-plates-dataset', repo_type='dataset',
+                  local_dir='{DCL}')
+"\'\'\')
+has_dcl = (DCL / 'Annotations').is_dir()
+if has_dcl:
+    shutil.copy(CODE / 'dcl_layout_overrides.tsv', DCL / 'layout_overrides.tsv')
+    stage('dcl_crops', f\'\'\'{PY} -c "
+from pathlib import Path
+from anpr.data.bundle import _dcl_crops
+print(_dcl_crops(Path('{DCL}'), Path('{B}')), 'crops')
+"\'\'\')
+DCL_ARG = f'--dcl {DCL}' if has_dcl else ''
+stage('plate_swap', f'{PY} -m anpr.synth.plate_swap --bundle {B} --share 0.6', must=True)
+stage('indian_real', f'{PY} -m anpr.data.indian_real --bundle {B} ' + ' '.join(
+      f'--{key} {path}' for key, path in REAL.items())
+      + f' {"--dcl " + str(DCL) if has_dcl else ""} '
+      '--repeat 3', must=True)
+EVAL_ONLY = 'ccpd_test indian_real_test' + (
+    ' dcl_eval' if (B / 'ocr/dcl_eval/labels.tsv').is_file() else '')
+SYNTH = f'{PY} -m anpr.synth.indian --out {B}/ocr'
+stage('synth_train', f'{SYNTH}/synth_train --count 40000 --seed 100', must=True)
+stage('synth_val', f'{SYNTH}/synth_val --count 3000 --seed 200', must=True)
+# Run 3's settings, plus one copy of every training crop with misplaced corners.
+stage('ocr', f'{PY} -m anpr.train.ocr --bundle {B} --out {R}/ocr --cache /tmp/ocr_cache '
+      '--train ccpd_train synth_train indian_real_train:8 '
+      '--val ccpd_val synth_val indian_real_val '
+      f'--eval-only {EVAL_ONLY} --epochs 40 --corner-jitter 0.25 --jitter-copies 1', must=True)
+stage('corner_test', f'{PY} -m anpr.train.corner_test --bundle {B} '
+      f'--readers current={MODELS}/reader.pt new={R}/ocr/best.pt --out {R}/corner_test.json')
+for name, reader in (('current', MODELS / 'reader.pt'), ('new', R / 'ocr/best.pt')):
+    stage(f'evaluate_{name}', f'{PY} -m anpr.train.evaluate --bundle {B} '
+          f'--detector {MODELS}/plate_detector.pt --ocr {reader} --out {R}/eval_{name} {DCL_ARG}')
+# The DCL licence forbids sharing derivatives, so its file names and reads stay out.
+for path in R.rglob('predictions_dcl_eval.tsv'):
+    path.unlink()
+for reads in R.rglob('reads.tsv'):
+    rows = reads.read_text().splitlines()
+    reads.write_text('\\n'.join(r for r in rows if not r.startswith('dcl\\t')) + '\\n')
+for path in R.rglob('*'):  # keep the new checkpoint and its ONNX, not the crop cache
+    if path.suffix == '.pt' and path.name not in ('best.pt',):
+        path.unlink()
+lines = [f'{k}: {"ok" if v else "FAILED"}' for k, v in done.items()]
+(R / 'stages.txt').write_text('\\n'.join(lines) + '\\n')
+shutil.make_archive(str(WORK / 'results'), 'zip', R)
+print(done)""",
+    ),
+]
+
+
 def write(cells_spec: list[tuple[str, str]], name: str) -> None:
     """Write one notebook into ``notebooks/``."""
     cells = []
@@ -402,6 +489,7 @@ def main() -> None:
     write(CELLS, "train_kaggle.ipynb")
     write(CHECK_CELLS, "check_kaggle.ipynb")
     write(VIDEO_CELLS, "video_kaggle.ipynb")
+    write(READER_CELLS, "reader_kaggle.ipynb")
 
 
 if __name__ == "__main__":

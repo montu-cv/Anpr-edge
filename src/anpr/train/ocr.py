@@ -11,7 +11,9 @@ field of about 2.5 characters, enough for CTC alignment.
 
 Data: every crop is prepared once and cached as a uint8 tensor (about 8 KB
 each), because Colab has only two CPU cores; augmentation then runs on the GPU
-(contrast, brightness, inversion, small affine warp, blur, noise). The best
+(contrast, brightness, inversion, small affine warp, blur, noise). With
+``--corner-jitter`` every training crop also gets copies cut again with misplaced
+corners, before two-row plates are unfolded, as the detector's errors would. The best
 checkpoint is chosen on the validation sets only; evaluation-only sets (the
 DCL Indian sample) are scored at the end and never used for selection.
 
@@ -37,6 +39,7 @@ from PIL import Image
 from torch import nn
 
 from anpr.data.ocr_input import INPUT_HEIGHT, INPUT_WIDTH, prepare
+from anpr.data.rectify import misplace_corners
 from anpr.models.recognizer import BLANK, CHAR_TO_ID, PlateRecognizer
 from anpr.postprocess.text import ALPHABET
 
@@ -70,17 +73,28 @@ def read_folder(folder: Path) -> list[dict]:
     return usable
 
 
-def encode_rows(rows: list[dict], cache: Path | None = None) -> torch.Tensor:
-    """Prepared inputs as a (N, 1, 32, 256) uint8 tensor, cached on disk."""
+def encode_rows(
+    rows: list[dict], cache: Path | None = None, jitter: float = 0.0, seed: int = 0
+) -> torch.Tensor:
+    """Prepared inputs as a (N, 1, 32, 256) uint8 tensor, cached on disk.
+
+    ``jitter`` > 0 cuts each crop again with corners off by up to that share of the
+    plate height (seeded by ``seed``); two-row plates then find their split anew.
+    """
     if cache is not None and cache.is_file():
         tensor = torch.load(cache)
         if tensor.shape[0] == len(rows):
             return tensor
     tensor = torch.empty((len(rows), 1, INPUT_HEIGHT, INPUT_WIDTH), dtype=torch.uint8)
+    rng = random.Random(seed)
     for index, row in enumerate(rows):
         with Image.open(row["path"]) as crop:
             split = int(row.get("split_row") or 0)
-            ready = prepare(crop, row.get("layout") or None, split or None)
+            if jitter > 0:
+                crop.load()
+                ready = prepare(misplace_corners(crop, rng, jitter), row.get("layout") or None)
+            else:
+                ready = prepare(crop, row.get("layout") or None, split or None)
         tensor[index, 0] = torch.frombuffer(bytearray(ready.tobytes()), dtype=torch.uint8).view(
             INPUT_HEIGHT, INPUT_WIDTH
         )
@@ -183,8 +197,21 @@ def train(args: argparse.Namespace) -> dict:
             sets[name] = (rows, images)
         return sets
 
+    def with_misplaced_corners(sets: dict) -> dict:
+        """Each training set plus ``args.jitter_copies`` copies with misplaced corners."""
+        for name, (rows, images) in list(sets.items()):
+            copies = [images]
+            for copy in range(1, args.jitter_copies + 1):
+                path = cache / f"{name}_{len(rows)}_jitter{args.corner_jitter}_{copy}.pt"
+                copies.append(encode_rows(rows, path, args.corner_jitter, args.seed + copy))
+            sets[name] = (rows * len(copies), torch.cat(copies))
+            print(f"{name}: {len(copies) - 1} cut(s) with misplaced corners added", flush=True)
+        return sets
+
     repeats = dict(parse_repeat(spec) for spec in args.train)
     train_sets = load(list(repeats), args.limit)
+    if args.corner_jitter > 0:
+        train_sets = with_misplaced_corners(train_sets)
     val_sets = load(args.val, args.limit)
     eval_sets = load(args.eval_only, args.limit) if args.eval_only else {}
     # Small real sets are repeated so they are not drowned out by synthetic ones.
@@ -284,6 +311,8 @@ def train(args: argparse.Namespace) -> dict:
         "final": final,
         "train_crops": {n: len(r) for n, (r, _) in train_sets.items()},
         "train_repeats": repeats,
+        "corner_jitter": args.corner_jitter,
+        "jitter_copies": args.jitter_copies if args.corner_jitter > 0 else 0,
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2), flush=True)
@@ -324,6 +353,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=None, help="crops per folder (smoke runs)")
     parser.add_argument("--cache", default=None)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--corner-jitter",
+        type=float,
+        default=0.0,
+        help="also train on crops whose corners are off by up to this share of the plate height",
+    )
+    parser.add_argument("--jitter-copies", type=int, default=1, help="such copies per crop")
     train(parser.parse_args(argv))
     return 0
 

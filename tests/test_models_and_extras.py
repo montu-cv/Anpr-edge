@@ -168,3 +168,25 @@ def test_unique_needs_both_hashes_for_copies_but_one_for_banned_photos():
     )
     assert [s.original for s in kept] == ["a", "b"]  # c copies a; d matches a test photo
     assert dropped["near_copy"] == 2
+
+
+def test_training_crops_with_misplaced_corners_are_seeded_and_differ():
+    torch = need("torch")
+    from PIL import Image  # pylint: disable=import-outside-toplevel
+
+    from anpr.train.ocr import encode_rows  # pylint: disable=import-outside-toplevel
+
+    with tempfile.TemporaryDirectory() as tmp:
+        rows = []
+        for k in range(4):
+            path = Path(tmp) / f"{k}.png"
+            crop = Image.new("L", (160, 40), 230)
+            crop.paste(30, (10 + 10 * k, 8, 150, 32))
+            crop.save(path)
+            rows.append({"path": str(path), "layout": "one_row", "split_row": "0"})
+        clean = encode_rows(rows)
+        moved = encode_rows(rows, jitter=0.3, seed=5)
+        again = encode_rows(rows, jitter=0.3, seed=5)
+        assert clean.shape == moved.shape == (4, 1, 32, 256) and clean.dtype == torch.uint8
+        assert torch.equal(moved, again)
+        assert not torch.equal(clean, moved)

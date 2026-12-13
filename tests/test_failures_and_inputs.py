@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 from anpr.data.ocr_input import find_split, guess_layout, prepare, unfold
-from anpr.data.rectify import edge_aspect, rectify
+from anpr.data.rectify import edge_aspect, jitter_by_height, misplace_corners, rectify
 from anpr.data.voc import parse_voc
 from anpr.eval.failures import breakdown, failure_cause, height_bucket, is_lookalike
 from anpr.postprocess.indian_format import correct_plate
@@ -106,3 +106,24 @@ def test_synthetic_sample_is_repeatable_and_shaped():
     assert first.image.height == 64
     if first.layout == "two_row":
         assert 0 < first.split_row < 64
+
+
+def test_jitter_by_height_moves_corners_by_at_most_the_share_of_height():
+    corners = ((0.0, 0.0), (400.0, 0.0), (400.0, 100.0), (0.0, 100.0))
+    rng = random.Random(1)
+    for _ in range(200):
+        moved = jitter_by_height(corners, rng, 0.25)
+        for (x, y), (mx, my) in zip(corners, moved, strict=True):
+            assert abs(mx - x) <= 25.0 and abs(my - y) <= 25.0  # height-based, not width
+    assert jitter_by_height(corners, rng, 0.0) == corners
+
+
+def test_misplace_corners_keeps_size_and_fills_with_the_crop_colour():
+    crop = Image.new("RGB", (200, 50), (200, 180, 20))
+    moved = misplace_corners(crop, random.Random(0), 0.3)
+    assert moved.size == crop.size and moved.mode == "RGB"
+    assert moved.getpixel((0, 0)) == (200, 180, 20)  # outside the old crop: its median colour
+    same = misplace_corners(crop, random.Random(0), 0.0)
+    assert list(same.getdata()) == list(crop.getdata())
+    grey = misplace_corners(crop.convert("L"), random.Random(2), 0.3)
+    assert grey.mode == "L" and grey.size == crop.size

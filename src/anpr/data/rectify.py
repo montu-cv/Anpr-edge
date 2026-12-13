@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 import random
 
-from PIL import Image
+from PIL import Image, ImageStat
 
 Point = tuple[float, float]
 Quad = tuple[Point, Point, Point, Point]
@@ -40,6 +40,37 @@ def jitter_corners(corners: Quad, rng: random.Random, amount: float) -> Quad:
     return tuple(  # type: ignore[return-value]
         (x + rng.uniform(-amount, amount) * width, y + rng.uniform(-amount, amount) * height)
         for x, y in corners
+    )
+
+
+def jitter_by_height(corners: Quad, rng: random.Random, amount: float) -> Quad:
+    """Move each corner by up to ``amount`` times the plate height, along x and y.
+
+    This is how the detector's corner errors are measured (report, §6.4): a corner
+    off by a fifth of the plate height already cuts into a character or a row.
+    """
+    tl, tr, br, bl = corners
+    height = (math.dist(tl, bl) + math.dist(tr, br)) / 2
+    return tuple(  # type: ignore[return-value]
+        (x + rng.uniform(-amount, amount) * height, y + rng.uniform(-amount, amount) * height)
+        for x, y in corners
+    )
+
+
+def misplace_corners(crop: Image.Image, rng: random.Random, amount: float) -> Image.Image:
+    """``crop`` cut again as if its corners were off by up to ``amount`` of its height.
+
+    The size of the error is drawn per crop, from none to ``amount``. Where the new
+    corners reach outside the crop, the crop's median colour fills in.
+    """
+    width, height = crop.size
+    tl, tr, br, bl = jitter_by_height(
+        ((0, 0), (width, 0), (width, height), (0, height)), rng, rng.uniform(0.0, amount)
+    )
+    median = [int(v) for v in ImageStat.Stat(crop).median]
+    fill = median[0] if len(median) == 1 else tuple(median)
+    return crop.transform(
+        (width, height), Image.QUAD, (*tl, *bl, *br, *tr), Image.BILINEAR, fillcolor=fill
     )
 
 
