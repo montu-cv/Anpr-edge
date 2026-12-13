@@ -208,3 +208,42 @@ def test_engine_reports_one_event_for_a_filmed_vehicle():
         ("b", "plate_read", "MH12AB1234"),
     ]
     assert all(track.evidence is not None for _, track in events)
+
+
+def test_a_video_that_cannot_be_opened_is_left_out_when_asked():
+    for module in ("cv2", "torch", "ultralytics"):
+        need(module)
+    from anpr.video.engine import run  # pylint: disable=import-outside-toplevel
+
+    with tempfile.TemporaryDirectory() as folder:
+        broken = Path(folder) / "broken.mp4"
+        broken.write_bytes(b"not a video")
+        skipped = []
+        speed = run([("gate", broken)], None, on_unreadable=lambda *item: skipped.append(item))
+        assert speed["cameras"] == 0 and skipped[0][0] == "gate"
+        assert "broken.mp4" in skipped[0][1]
+        try:
+            run([("gate", broken)], None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("an unreadable video was accepted without on_unreadable")
+
+
+def test_photo_rules_accept_only_reads_that_fit_a_plate_format():
+    from anpr.video.events import is_photo, photo_outcome  # pylint: disable=import-outside-toplevel
+
+    assert photo_outcome("MH12AB1234")[0] == "plate_read"
+    assert photo_outcome("MHI2ABI234") == ("plate_read", "MH12AB1234", "")  # corrected
+    assert photo_outcome("12AB")[0] == "needs_review"
+    assert photo_outcome("12AB", frozenset({"12AB"}))[0] == "watchlist_match"
+    assert is_photo("a.webp") and is_photo("A.JPEG") and not is_photo("a.mkv")
+
+
+def test_photo_plate_belongs_to_the_smallest_vehicle_around_it():
+    from anpr.video.events import vehicle_around  # pylint: disable=import-outside-toplevel
+
+    vehicles = [((0, 0, 1000, 800), "bus"), ((100, 100, 400, 400), "car")]
+    assert vehicle_around((200, 300, 260, 320), vehicles)[1] == "car"
+    assert vehicle_around((600, 600, 660, 620), vehicles)[1] == "bus"
+    assert vehicle_around((2000, 2000, 2060, 2020), vehicles)[1] == "unknown"

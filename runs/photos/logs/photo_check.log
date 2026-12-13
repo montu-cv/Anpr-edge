@@ -1,0 +1,28 @@
+
+[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n.pt to 'yolov8n.pt': 12% ━─────────── 768.0KB/6.2MB 7.4MB/s 0.1s<0.7s
+[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n.pt to 'yolov8n.pt': 32% ━━━╸──────── 2.0/6.2MB 12.4MB/s 0.2s<0.3s
+[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n.pt to 'yolov8n.pt': 62% ━━━━━━━╸──── 3.9/6.2MB 18.9MB/s 0.3s<0.1s
+[KDownloading https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n.pt to 'yolov8n.pt': 100% ━━━━━━━━━━━━ 6.2MB 16.2MB/s 0.4s
+{
+  "photos": 52,
+  "plate_found": 52,
+  "right": 39,
+  "accepted": 47,
+  "accepted_right": 38,
+  "extra_plates": 1,
+  "kinds": {
+    "plate_read": 47,
+    "needs_review": 5
+  },
+  "right_rate": 0.75,
+  "right_95": [
+    0.6179,
+    0.8477
+  ],
+  "accepted_right_rate": 0.8085,
+  "accepted_right_95": [
+    0.6746,
+    0.8958
+  ],
+  "device": "GPU: Tesla T4, FP16"
+}

@@ -545,6 +545,28 @@ are not redistributed here, because they show people's faces.
 copies of `samples/known_plates.mp4` (`tools/check_ui.py`): 32 fps per camera,
 with the live pictures on.
 
+**Still photos (run 4 reader).** The page and the command line also take photos:
+each plate found gives one event. A photo is read once, so there are no other
+frames to vote with; a plate is accepted only if it fits an Indian format.
+`anpr.video.photo_check` scores this on every third held-out `indian_real` photo
+with one labelled plate (52 photos, `runs/photos/`):
+
+| | Result (95% CI) |
+|---|---|
+| Plate found | 52 of 52 |
+| Photos read right | **75.0%** [62, 85] |
+| Plates accepted by format | 47 of 52 |
+| ... of those, right | **80.9%** [67, 90] (9 wrong) |
+| Sent to review | 5 |
+
+A format check alone lets through reads that are one character off
+(`MH01AU0059` → `MH01AU0055`), so 1 in 5 accepted photos is wrong, against
+1 in 50 for voted video events. The reader's confidence would separate them:
+all 9 wrong reads scored below 0.62, and the 15 accepted reads above 0.7 were all
+right. These are test photos, so no threshold was set from them; the next step is
+to choose one on validation photos. Until then, a photo's read should be checked
+against its picture.
+
 ## 7. Edge deployment
 
 ### 7.1 What was measured (Tesla T4, Kaggle)
@@ -650,6 +672,7 @@ counts when every camera keeps 25 fps on average.
 | Tests, style checks, vehicle score only | `notebooks/check_kaggle.ipynb` (`tools/kaggle_run.py push --run check`) | ~15 min |
 | Video engine, its accuracy and speed | `notebooks/video_kaggle.ipynb` (`tools/kaggle_run.py push --run video`) | ~1.5 h |
 | Reader retrained on misplaced corners, and the decision | `notebooks/reader_kaggle.ipynb` (`tools/kaggle_run.py push --run reader`) | ~1 h |
+| Photos and videos through the command line and the page, with photo accuracy | `notebooks/ui_kaggle.ipynb` (`tools/kaggle_run.py push --run ui`) | ~20 min |
 | Result tables | `python3 tools/results_tables.py --run run1=runs/run1 --run run2=runs/run2 --run run3=runs/run3 --run run4=runs/run4 --out docs/results.md` (from the committed logs in `runs/`) | seconds |
 | Orin | `tools/orin_bench.sh` on the board | ~30 min |
 

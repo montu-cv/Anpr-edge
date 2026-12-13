@@ -1,10 +1,11 @@
-r"""Run the ANPR pipeline on one or more videos, one camera each.
+r"""Run the ANPR pipeline on videos (one camera each) and on still photos.
 
-    python -m anpr.video --input gate1.mp4 gate2.mp4 --out out/video \
+    python -m anpr.video --input gate1.mp4 gate2.mp4 car.jpg --out out/video \
         --watchlist MH12AB1234
 
-Writes ``events.csv`` (one row per vehicle), ``evidence/`` (one picture per event),
-``speed.json`` and, unless ``--no-video`` is given, one annotated video per camera.
+Writes ``events.csv`` (one row per vehicle in a video, one per plate in a photo),
+``evidence/`` (one picture per event), ``speed.json`` and, unless ``--no-video`` is
+given, one annotated video per camera and one annotated copy of each photo.
 """
 
 from __future__ import annotations
@@ -19,8 +20,8 @@ from pathlib import Path
 import cv2
 
 from anpr.postprocess.text import canonicalize
-from anpr.video.engine import Camera, Frame, Models, draw, run
-from anpr.video.events import Event, Rules
+from anpr.video.engine import Camera, Frame, Models, draw, read_photo, run
+from anpr.video.events import Event, Rules, is_photo, unreadable
 from anpr.video.tracker import Track
 
 MODELS = Path(__file__).resolve().parents[3] / "models"
@@ -67,10 +68,14 @@ class Saver:
         self._rows.writeheader()
 
     def event(self, event: Event, track: Track) -> str:
-        """Save one event; return its picture's path inside the folder, or an empty string."""
+        """Save one video event; return its picture's path inside the folder, or ``""``."""
+        return self.save(event, track.evidence)
+
+    def save(self, event: Event, picture: object) -> str:
+        """Save one event and its picture (a BGR array, or ``None``); return the picture's path."""
         self.counts[event.kind] += 1
         name = f"evidence/{event.camera}_{event.track_id:04d}_{event.kind}.jpg"
-        if track.evidence is None or not cv2.imwrite(str(self.out / name), track.evidence):
+        if picture is None or not cv2.imwrite(str(self.out / name), picture):
             name = ""
         self._rows.writerow({**asdict(event), "picture": name})
         self._file.flush()
@@ -103,7 +108,9 @@ def main(argv: list[str] | None = None) -> int:
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--input", type=Path, nargs="+", required=True, help="one video per camera")
+    parser.add_argument(
+        "--input", type=Path, nargs="+", required=True, help="videos (one per camera) and photos"
+    )
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--watchlist", nargs="*", default=[], help="plates to alert on")
     parser.add_argument("--every", type=int, default=1, help="process every N-th frame")
@@ -115,18 +122,38 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--every must be at least 1")
     models = Models(args.vehicles, args.plates, args.reader)
     saver = Saver(args.out, args.every)
+    rules = Rules(watchlist=frozenset(canonicalize(p) for p in args.watchlist))
+    named = list(zip(camera_names(args.input), args.input, strict=True))
+
+    def skip(name: str, reason: str) -> None:
+        """A file that cannot be opened: say so in events.csv and go on."""
+        print(reason)
+        saver.save(unreadable(name), None)
+
     try:
+        for name, path in (item for item in named if is_photo(item[1])):
+            try:
+                found, picture = read_photo(models, path, name, rules.watchlist)
+            except ValueError as error:
+                skip(name, str(error))
+                continue
+            for event, evidence in found:
+                saver.save(event, evidence)
+            if not args.no_video:
+                cv2.imwrite(str(args.out / f"{name}.jpg"), picture)
         speed = run(
-            list(zip(camera_names(args.input), args.input, strict=True)),
+            [item for item in named if not is_photo(item[1])],
             models,
-            Rules(watchlist=frozenset(canonicalize(p) for p in args.watchlist)),
+            rules,
             saver.event,
             None if args.no_video else saver.frame,
             args.every,
             args.max_frames,
+            on_unreadable=skip,
         )
     finally:
         saver.close()
+    speed["photos"] = sum(is_photo(path) for path in args.input)
     speed["events"] = dict(saver.counts)
     (args.out / "speed.json").write_text(json.dumps(speed, indent=2), encoding="utf-8")
     print(json.dumps(speed, indent=2))

@@ -1,0 +1,26 @@
+camera,track_id,kind,plate,vehicle,start,end,plate_frames,agreement,reason,picture
+ri_test_00000,1,needs_review,U40K7500,unknown,0.0,0.0,1,0.147,does not fit an Indian plate format,evidence/ri_test_00000_0001_needs_review.jpg
+ri_test_00001,1,needs_review,24P6969,unknown,0.0,0.0,1,0.078,does not fit an Indian plate format,evidence/ri_test_00001_0001_needs_review.jpg
+ri_test_00002,1,needs_review,220001,car,0.0,0.0,1,0.067,does not fit an Indian plate format,evidence/ri_test_00002_0001_needs_review.jpg
+ri_test_00003,1,needs_review,D14CP674,unknown,0.0,0.0,1,0.408,does not fit an Indian plate format,evidence/ri_test_00003_0001_needs_review.jpg
+ri_test_00003,2,needs_review,P14CP6748,unknown,0.0,0.0,1,0.374,does not fit an Indian plate format,evidence/ri_test_00003_0002_needs_review.jpg
+ri_test_00004,1,needs_review,Y06000,unknown,0.0,0.0,1,0.648,does not fit an Indian plate format,evidence/ri_test_00004_0001_needs_review.jpg
+ri_test_00004,2,needs_review,TN0600000,unknown,0.0,0.0,1,0.691,does not fit an Indian plate format,evidence/ri_test_00004_0002_needs_review.jpg
+ri_test_00005,1,needs_review,DL6CAB123X,car,0.0,0.0,1,0.539,does not fit an Indian plate format,evidence/ri_test_00005_0001_needs_review.jpg
+ri_test_00178,1,plate_read,MH46X9996,truck,0.0,0.0,1,0.929,,evidence/ri_test_00178_0001_plate_read.jpg
+ri_test_00179,1,plate_read,TN21AT0473,car,0.0,0.0,1,0.382,,evidence/ri_test_00179_0001_plate_read.jpg
+known_plates,1,plate_read,AP05BY7799,car,0.0,1.56,40,0.992,,evidence/known_plates_0001_plate_read.jpg
+known_plates,2,plate_read,CG07MA2529,car,2.6,4.16,40,0.91,,evidence/known_plates_0002_plate_read.jpg
+known_plates,3,no_plate_read,,car,2.6,4.16,0,0.0,no plate found on a vehicle close enough to read,evidence/known_plates_0003_no_plate_read.jpg
+known_plates,4,no_plate_read,,car,2.6,4.16,0,0.0,no plate found on a vehicle close enough to read,evidence/known_plates_0004_no_plate_read.jpg
+known_plates,5,needs_review,HP096786,two_wheeler,5.2,6.76,36,0.19,frames disagree,evidence/known_plates_0005_needs_review.jpg
+known_plates,8,needs_review,KL04AL4405,unknown,7.8,9.36,40,0.577,frames disagree,evidence/known_plates_0008_needs_review.jpg
+known_plates,9,plate_read,MH01AU0059,car,10.4,11.96,40,0.609,,evidence/known_plates_0009_plate_read.jpg
+known_plates,10,needs_review,MH01AU0055,car,18.0,19.56,40,0.337,frames disagree,evidence/known_plates_0010_needs_review.jpg
+known_plates,11,plate_read,MH01DB1477,car,20.6,22.16,40,1.0,,evidence/known_plates_0011_plate_read.jpg
+known_plates,12,plate_read,MH04HM4154,car,23.2,24.76,40,0.634,,evidence/known_plates_0012_plate_read.jpg
+known_plates,13,needs_review,H12DE14,unknown,25.8,27.36,40,0.274,frames disagree,evidence/known_plates_0013_needs_review.jpg
+known_plates,14,plate_read,MH20CS1941,car,28.4,29.96,40,1.0,,evidence/known_plates_0014_plate_read.jpg
+known_plates,15,needs_review,MH48AW0001,unknown,31.0,32.56,40,0.563,frames disagree,evidence/known_plates_0015_needs_review.jpg
+known_plates,16,plate_read,PY05A8339,car,33.6,35.16,40,0.94,,evidence/known_plates_0016_plate_read.jpg
+known_plates,18,needs_review,UP14AF3804,car,36.2,37.76,40,0.272,frames disagree,evidence/known_plates_0018_needs_review.jpg

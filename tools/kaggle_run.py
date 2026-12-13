@@ -8,6 +8,7 @@ Standard library and curl only. The API key is read from a private file
     python3 tools/kaggle_run.py push --run check   # tests, style and vehicle score only
     python3 tools/kaggle_run.py push --run video   # the video engine and its speed
     python3 tools/kaggle_run.py push --run reader  # the reader, retrained on misplaced corners
+    python3 tools/kaggle_run.py push --run ui      # photos and videos, command line and page
 """
 
 from __future__ import annotations
@@ -30,7 +31,8 @@ PUBLIC_DATA = (  # real Indian plates, see anpr.data.indian_real
     "deepak242424/iitmhetra",  # vehicles on Indian CCTV, see anpr.train.vehicles
 )
 OPTIONAL_PRIVATE = ("anpr-extra", "anpr-run2")  # attached only once uploaded
-RUNS = ("train", "check", "video", "reader")  # private notebook anpr-<run>, from <run>_kaggle.ipynb
+# Each run is the private notebook anpr-<run>, made from notebooks/<run>_kaggle.ipynb.
+RUNS = ("train", "check", "video", "reader", "ui")
 
 
 def key() -> str:
@@ -145,7 +147,7 @@ def push(run: str = "train") -> int:
     owner = username()
     if run == "check":
         sources = [f"{owner}/anpr-code", f"{owner}/anpr-run3", "deepak242424/iitmhetra"]
-    elif run == "video":
+    elif run in ("video", "ui"):
         sources = [f"{owner}/anpr-code", f"{owner}/anpr-models", *PUBLIC_DATA[:3]]
     elif run == "reader":
         sources = [f"{owner}/{s}" for s in ("anpr-data", "anpr-code", "anpr-models")]

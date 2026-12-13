@@ -10,6 +10,7 @@ voting. Bosch Global Software Technologies applied CV assignment.
   results, failure analysis and fixes, edge deployment.
 - **All result tables:** [docs/results.md](docs/results.md) (generated from the training runs).
 - **Running it on an Orin:** [docs/orin.md](docs/orin.md) plus `tools/orin_bench.sh`.
+- **Running your own videos and photos** (web page or command line): [docs/ui_guide.md](docs/ui_guide.md).
 - **EDA reports:** `reports/eda-ccpd.html`, `reports/eda-indian.html` (open in a browser).
 
 ## Results (run 4, the submitted model)
@@ -115,7 +116,7 @@ Not tested: night or infrared images, and labelled gantry video.
 | `src/anpr/eval/` | Metrics (AP, exact match, CER, edit-distance buckets, end to end), failure causes, PaddleOCR comparison |
 | `src/anpr/postprocess/` | CTC decoding, two-row splitting, Indian format correction |
 | `src/anpr/tracking/` | Plate-to-vehicle association, whole-string track voting, duplicate filter |
-| `src/anpr/video/` | The video engine: several cameras at once, one event per vehicle, speed test, web page |
+| `src/anpr/video/` | Video engine (several cameras at once, one event per vehicle), photos, speed test, web page |
 | `docker/`, `docker-compose.yml` | The EDA container and the video demo container |
 | `notebooks/train_kaggle.ipynb` | The whole training and evaluation run (built by `tools/make_notebook.py`) |
 | `notebooks/check_kaggle.ipynb` | Tests, style checks and the vehicle score, without retraining |
@@ -176,10 +177,12 @@ python -m anpr.train.evaluate --bundle B --detector models/plate_detector.pt --o
 python -m anpr.train.vehicles --hetra data/indian_real/raw/iitmhetra/x --out out/vehicles
 ```
 
-### 4. Video
+### 4. Videos and photos
+
+Step-by-step guide to the page and the command line: [docs/ui_guide.md](docs/ui_guide.md).
 
 ```bash
-python -m anpr.video --input gate1.mp4 gate2.mp4 --out out/video --watchlist MH12AB1234
+python -m anpr.video --input gate1.mp4 gate2.mp4 car.jpg --out out/video --watchlist MH12AB1234
 docker compose up demo           # the same in a web page: http://127.0.0.1:8000
 python -m anpr.video --input samples/known_plates.mp4 --out out/sample   # try it now
 ```
@@ -195,15 +198,19 @@ export PYTHONPATH=src
 python -m anpr.video.ui          # then open http://127.0.0.1:8000
 ```
 
-The command writes `events.csv`, one picture per event and an annotated video
-per camera. The page takes up to four videos and a watchlist, and shows the live
+The command writes `events.csv`, one picture per event, an annotated video
+per camera and an annotated copy of each photo. The page takes up to four videos
+(one camera each), up to 100 photos and a watchlist, and shows the live
 pictures, the frame rate and the events, with a CSV download. The container runs
 on the CPU, so it is slow; on a GPU machine run `python -m anpr.video.ui`.
 The engine uses an NVIDIA GPU with FP16 when PyTorch can see one, else the CPU; the
 page shows which (for example "GPU: Tesla T4, FP16" or "CPU, 8 threads").
 
 Events are `plate_read`, `watchlist_match`, `needs_review` (the reads were not
-certain enough) and `no_plate_read`.
+certain enough) and `no_plate_read`: one per vehicle in a video, one per plate in a
+photo. A photo is read once, so its plate is accepted only if it fits an Indian format;
+on held-out photos 81% of accepted plates are right, against 98% for voted video
+events, so check photo reads against their picture ([report §6.6](docs/report.md#66-video)).
 
 ### 5. On a Jetson
 

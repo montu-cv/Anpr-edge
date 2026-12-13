@@ -31,6 +31,12 @@ event counts on the two street videos with both vehicle detectors (`street.json`
 cameras per GPU (`speed/`) and the test of the web page (`logs/page.log`, without
 the library's repeated warnings). The street pictures are left out: they show people.
 
+`photos` is the run of `notebooks/ui_kaggle.ipynb` (report §6.6) with the run 4
+reader: the score on held-out photos (`photo_check/summary.json`, `photo_check/photos.csv`),
+the command line on 8 photos and the sample video together (`cli/events.csv`,
+`cli/speed.json`) and the test of the page with photos and a video (`logs/page.log`).
+The photos and pictures are left out.
+
 The tables in `docs/results.md` are rebuilt from these folders:
 
 ```bash

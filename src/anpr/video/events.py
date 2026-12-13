@@ -9,15 +9,24 @@ Four kinds of event, for a person to act on:
                      missed detection, a hidden plate or no plate at all.
 
 ``no_plate_read`` is a prompt to look at the picture, not proof of evasion.
+
+A still photo is one frame, so it has no vote: :func:`photo_outcome` accepts a read
+only when it fits an Indian plate format.
 """
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
+from anpr.eval.detection_metrics import Box
 from anpr.postprocess.indian_format import correct_plate
 from anpr.tracking.voting import vote_track
-from anpr.video.tracker import UNKNOWN, Track
+from anpr.video.tracker import UNKNOWN, Track, around_plate
+
+PHOTO_TYPES = (".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff")
+UNREADABLE = "cannot open: an incomplete file or a format that cannot be read"
 
 
 @dataclass(frozen=True)
@@ -101,3 +110,58 @@ def make_event(
         agreement=agreement,
         reason=reason,
     )
+
+
+def is_photo(path: str | Path) -> bool:
+    """Whether ``path`` is a still photo, by its extension.
+
+    >>> is_photo("gate/IMG_1.JPG"), is_photo("gate.mp4")
+    (True, False)
+    """
+    return Path(path).suffix.lower() in PHOTO_TYPES
+
+
+def unreadable(name: str) -> Event:
+    """The event for a video or photo that cannot be opened, so that the run goes on."""
+    return Event(name, 1, "needs_review", "", "unknown", 0.0, 0.0, 0, 0.0, UNREADABLE)
+
+
+def photo_outcome(text: str, watchlist: frozenset[str] = frozenset()) -> tuple[str, str, str]:
+    """``(kind, plate, reason)`` for a plate read once, in a still photo.
+
+    >>> photo_outcome("MH12AB1234")
+    ('plate_read', 'MH12AB1234', '')
+    >>> photo_outcome("MH12AB1234", frozenset({"MH12AB1234"}))
+    ('watchlist_match', 'MH12AB1234', '')
+    >>> photo_outcome("12AB")
+    ('needs_review', '12AB', 'does not fit an Indian plate format')
+    >>> photo_outcome("")
+    ('needs_review', '', 'plate found but not readable')
+    """
+    fixed = correct_plate(text)
+    if not fixed.text:
+        return ("needs_review", "", "plate found but not readable")
+    fits = fixed.status in ("valid", "corrected")
+    reason = "" if fits else "does not fit an Indian plate format"
+    if fixed.text in watchlist:  # alert even on an unsure read, as for video
+        return ("watchlist_match", fixed.text, reason)
+    return ("plate_read" if fits else "needs_review", fixed.text, reason)
+
+
+def vehicle_around(plate: Box, vehicles: Sequence[tuple[Box, str]]) -> tuple[Box, str]:
+    """The smallest vehicle box holding the plate's centre, and its class.
+
+    Without one, a stand-in box around the plate and ``unknown``.
+
+    >>> vehicle_around((40, 40, 60, 50), [((0, 0, 200, 200), "bus"), ((20, 20, 90, 90), "car")])
+    ((20, 20, 90, 90), 'car')
+    >>> vehicle_around((100.0, 100.0, 120.0, 110.0), [])
+    ((80.0, 75.0, 140.0, 135.0), 'unknown')
+    """
+    cx, cy = (plate[0] + plate[2]) / 2, (plate[1] + plate[3]) / 2
+    holding = [
+        (box, kind) for box, kind in vehicles if box[0] <= cx <= box[2] and box[1] <= cy <= box[3]
+    ]
+    if not holding:
+        return around_plate(plate), UNKNOWN
+    return min(holding, key=lambda item: (item[0][2] - item[0][0]) * (item[0][3] - item[0][1]))

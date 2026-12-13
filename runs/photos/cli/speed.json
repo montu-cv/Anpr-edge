@@ -1,0 +1,20 @@
+{
+  "cameras": 1,
+  "frames": 970,
+  "seconds": 25.33,
+  "fps_total": 38.3,
+  "ms_per_frame": {
+    "wait_for_video": 0.06,
+    "find_vehicles": 9.35,
+    "find_plates": 9.45,
+    "crop_and_read": 1.84,
+    "track": 0.09,
+    "draw_and_save": 5.28
+  },
+  "photos": 8,
+  "events": {
+    "needs_review": 14,
+    "plate_read": 9,
+    "no_plate_read": 2
+  }
+}

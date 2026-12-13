@@ -57,11 +57,12 @@ a { color: var(--accent); }
 <body>
 <main>
   <h1>ANPR video check</h1>
-  <p>Add up to four videos, one per camera, and press Start. Each vehicle gives one event once it
-    has left the picture.</p>
+  <p>Add up to four videos (one per camera, any length or format) and up to 100 photos, and
+    press Start. In a video, each vehicle gives one event once it has left the picture; in a
+    photo, each plate does. A file that cannot be opened is listed and the others go on.</p>
 
   <div class="bar">
-    <label>Videos <input id="files" type="file" accept="video/*,.mkv,.avi" multiple></label>
+    <label>Videos or photos <input id="files" type="file" multiple></label>
     <button id="sample" hidden>Use the sample video</button>
     <label>Watchlist <input id="watchlist" placeholder="MH12AB1234, DL3CAB1234" size="26"></label>
     <label>Frames <select id="every">
@@ -85,12 +86,14 @@ a { color: var(--accent); }
   <div class="wrap">
     <table>
       <thead><tr><th>Picture</th><th>Event</th><th>Plate</th><th>Camera</th><th>Seen</th>
-        <th>Vehicle</th><th>Agreement</th><th>Why</th></tr></thead>
+        <th>Vehicle</th><th>Score</th><th>Why</th></tr></thead>
       <tbody id="events"><tr><td colspan="8">No events yet.</td></tr></tbody>
     </table>
   </div>
-  <p style="margin-top: 12px">“No plate read” means a vehicle came close and no plate was found. It can be a missed read,
-    so check the picture.</p>
+  <p style="margin-top: 12px">“No plate read” means a vehicle came close, or a photo was read,
+    and no plate was found. It can be a missed read, so check the picture. Score: for a video,
+    the share of frames that agree on the plate; for a photo, the reader’s confidence. A photo is
+    read once, so a plate is accepted only if it fits an Indian plate format.</p>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -100,8 +103,19 @@ const WORDS = { idle: "", loading: "Loading the models…", running: "Running", 
   failed: "The run failed" };
 let run = -1, shown = 0, counts = {}, uploading = "", problem = "";
 
+function clock(seconds) {  // 75 -> "1:15", 3725 -> "1:02:05"
+  const h = Math.floor(seconds / 3600), m = Math.floor(seconds / 60) % 60, s = seconds % 60;
+  const two = n => String(n).padStart(2, "0");
+  return h ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
+}
+
 async function send(path, body) {
-  const reply = await fetch(path, { method: "POST", headers: { "X-ANPR": "1" }, body });
+  let reply;
+  try {
+    reply = await fetch(path, { method: "POST", headers: { "X-ANPR": "1" }, body });
+  } catch {
+    throw new Error("The server did not answer. Is it still running?");
+  }
   const answer = await reply.json();
   if (!reply.ok) throw new Error(answer.error);
 }
@@ -147,7 +161,9 @@ function addEvent(event) {
   cell(row, NAMES[event.kind], "kind " + event.kind);
   cell(row, event.plate || "–", "plate");
   cell(row, event.camera);
-  cell(row, `${event.start.toFixed(1)}–${event.end.toFixed(1)} s`, "num");
+  const seen = event.photo ? "photo" : event.end ? `${event.start.toFixed(1)}–${event.end.toFixed(1)} s`
+    : "–";  // a file that could not be opened
+  cell(row, seen, "num");
   cell(row, event.vehicle.replace("_", "-"), "word");
   cell(row, event.plate ? Math.round(100 * event.agreement) + "%" : "–", "num");
   cell(row, event.reason);
@@ -170,8 +186,9 @@ function showCameras(state) {
       tile.append(image, caption);
       box.append(tile);
     }
-    const { frames, fps } = state.cameras[name];
-    tile.querySelector("span").textContent = `${fps} fps · ${frames} frames`;
+    const { frames, fps, at, length } = state.cameras[name];
+    const where = length ? ` · ${clock(at)} of ${clock(length)}` : "";
+    tile.querySelector("span").textContent = `${fps} fps · ${frames} frames${where}`;
     if (state.status === "running" || !tile.dataset.last)
       tile.querySelector("img").src = `/frame?camera=${encodeURIComponent(name)}&t=${Date.now()}`;
     if (state.status !== "running") tile.dataset.last = "1";
@@ -194,7 +211,8 @@ async function refresh() {
   shown += state.events.length;
   showCameras(state);
   const busy = state.status === "loading" || state.status === "running";
-  const videos = state.videos.length ? "Videos: " + state.videos.join(", ") : "No videos added yet.";
+  const files = state.videos.length > 6 ? `${state.videos.length} files` : state.videos.join(", ");
+  const videos = state.videos.length ? "Files: " + files : "No files added yet.";
   const total = Object.values(state.cameras).reduce((sum, c) => sum + c.fps, 0);
   const progress = [WORDS[state.status], state.device,
                     total ? `${total.toFixed(0)} fps over all cameras` : ""].filter(Boolean).join(" · ");

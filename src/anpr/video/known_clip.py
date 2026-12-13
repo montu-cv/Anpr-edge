@@ -149,10 +149,10 @@ def score(
     return summary, rows
 
 
-def main(argv: list[str] | None = None) -> int:
-    """Command line entry point."""
+def bundle_args(description: str, argv: list[str] | None) -> argparse.Namespace:
+    """Options of the checks on held-out photos: bundle, output folder, step and models."""
     parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+        description=description, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--bundle", type=Path, required=True, help="from anpr.data.indian_real")
     parser.add_argument("--out", type=Path, required=True)
@@ -160,6 +160,23 @@ def main(argv: list[str] | None = None) -> int:
     add_model_options(parser)
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
+    return args
+
+
+def save(out: Path, table: str, summary: dict, rows: list[dict]) -> None:
+    """Write ``rows`` to ``out/table`` and ``summary`` to ``out/summary.json``; print it."""
+    with (out / table).open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    text = json.dumps(summary, indent=2)
+    (out / "summary.json").write_text(text, encoding="utf-8")
+    print(text)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Command line entry point."""
+    args = bundle_args(__doc__, argv)
     video = args.out / "known_clip.mp4"
     photos = labelled_photos(args.bundle)[:: args.step]
     passages = make_clip(photos, args.bundle / "indian_real" / "images", video)
@@ -170,15 +187,8 @@ def main(argv: list[str] | None = None) -> int:
 
     speed = run([("known", video)], Models(args.vehicles, args.plates, args.reader), on_event=keep)
     summary, rows = score(passages, reported)
-    with (args.out / "vehicles.csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
-    text = json.dumps({**summary, "speed": speed}, indent=2)
-    (args.out / "summary.json").write_text(text, encoding="utf-8")
-    print(text)
+    save(args.out, "vehicles.csv", {**summary, "speed": speed}, rows)
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

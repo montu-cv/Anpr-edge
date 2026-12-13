@@ -452,6 +452,52 @@ print(done)""",
 ]
 
 
+# Photos and videos through the command line and the demo page, with the real models.
+UI_CELLS = [
+    (
+        "markdown",
+        """# ANPR: photos and videos, command line and demo page
+
+Scores still photos on held-out labelled photos (`anpr.video.photo_check`), runs the
+command line on photos and the sample video together, then drives the demo page with both.
+**Input:** `anpr-code`, `anpr-models` and the three public Indian plate datasets.""",
+    ),
+    (
+        "code",
+        HEAD + FINDERS + """CODE, MODELS = Path('/tmp/code'), Path('/tmp/code/models')
+for name, target in (('anpr_code', CODE), ('anpr_models', MODELS)):
+    print(name, '<-', copy_tree(find_input(name), target), 'files', flush=True)
+""" + REAL + STAGE,
+    ),
+    (
+        "code",
+        """R = WORK / 'results'
+stage('gpu', 'nvidia-smi', must=True)
+stage('install', f'{PY} -m pip install -q ultralytics onnx onnxruntime', must=True)
+stage('models', f'sha256sum {MODELS}/*.pt')  # which checkpoints this run used
+stage('tests', f'cd {CODE} && {PY} tools/run_tests.py')
+"""
+        + LINT
+        + """
+stage('indian_real', f'{PY} -m anpr.data.indian_real --bundle {B} ' + ' '.join(
+      f'--{key} {path}' for key, path in REAL.items()), must=True)
+stage('photo_check', f'{PY} -m anpr.video.photo_check --bundle {B} --out {R}/photo_check '
+      '--step 3')
+PHOTOS = ' '.join(str(p) for p in sorted((B / 'indian_real/images').glob('*.jpg'))[:8])
+VIDEO = CODE / 'samples/known_plates.mp4'
+stage('cli', f'{PY} -m anpr.video --input {PHOTOS} {VIDEO} --out {R}/cli')
+stage('page', f'({PY} -m anpr.video.ui & echo $! > /tmp/ui.pid); {PY} {CODE}/tools/check_ui.py '
+      f'--photos {PHOTOS} --video {VIDEO}; code=$?; kill $(cat /tmp/ui.pid); exit $code')
+for path in R.rglob('*.mp4'):
+    path.unlink()
+lines = [f'{k}: {"ok" if v else "FAILED"}' for k, v in done.items()]
+(R / 'stages.txt').write_text('\\n'.join(lines) + '\\n')
+shutil.make_archive(str(WORK / 'results'), 'zip', R)
+print(done)""",
+    ),
+]
+
+
 def write(cells_spec: list[tuple[str, str]], name: str) -> None:
     """Write one notebook into ``notebooks/``."""
     cells = []
@@ -486,6 +532,7 @@ def main() -> None:
     write(CHECK_CELLS, "check_kaggle.ipynb")
     write(VIDEO_CELLS, "video_kaggle.ipynb")
     write(READER_CELLS, "reader_kaggle.ipynb")
+    write(UI_CELLS, "ui_kaggle.ipynb")
 
 
 if __name__ == "__main__":

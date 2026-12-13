@@ -99,6 +99,7 @@ def main() -> int:
     ]
     page = ROOT / "src" / "anpr" / "video" / "ui.html"
     code.append((page, str(page.relative_to(ROOT))))
+    code += [(p, str(p.relative_to(ROOT))) for p in sorted((ROOT / "samples").glob("*.mp4"))]
     code.append((ROOT / "pyproject.toml", "pyproject.toml"))
     code += [(p, str(p.relative_to(ROOT))) for p in sorted((ROOT / "configs").glob("*.tsv"))]
     code += [(p, f"fonts/{p.name}") for p in find_fonts()]

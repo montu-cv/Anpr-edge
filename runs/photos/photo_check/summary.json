@@ -1,0 +1,23 @@
+{
+  "photos": 52,
+  "plate_found": 52,
+  "right": 39,
+  "accepted": 47,
+  "accepted_right": 38,
+  "extra_plates": 1,
+  "kinds": {
+    "plate_read": 47,
+    "needs_review": 5
+  },
+  "right_rate": 0.75,
+  "right_95": [
+    0.6179,
+    0.8477
+  ],
+  "accepted_right_rate": 0.8085,
+  "accepted_right_95": [
+    0.6746,
+    0.8958
+  ],
+  "device": "GPU: Tesla T4, FP16"
+}

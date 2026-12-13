@@ -1,0 +1,45 @@
+ri_test_00000     0.0s needs_review    U40K7500 does not fit an Indian plate format
+ri_test_00001     0.0s needs_review    24P6969 does not fit an Indian plate format
+ri_test_00002     0.0s needs_review    220001 does not fit an Indian plate format
+ri_test_00003     0.0s needs_review    D14CP674 does not fit an Indian plate format
+ri_test_00003     0.0s needs_review    P14CP6748 does not fit an Indian plate format
+ri_test_00004     0.0s needs_review    Y06000 does not fit an Indian plate format
+ri_test_00004     0.0s needs_review    TN0600000 does not fit an Indian plate format
+ri_test_00005     0.0s needs_review    DL6CAB123X does not fit an Indian plate format
+ri_test_00178     0.0s plate_read      MH46X9996 
+ri_test_00179     0.0s plate_read      TN21AT0473 
+known_plates     1.6s plate_read      AP05BY7799 
+known_plates     4.2s plate_read      CG07MA2529 
+known_plates     4.2s no_plate_read    no plate found on a vehicle close enough to read
+known_plates     4.2s no_plate_read    no plate found on a vehicle close enough to read
+known_plates     6.8s needs_review    HP096786 frames disagree
+known_plates     9.4s needs_review    KL04AL4405 frames disagree
+known_plates    12.0s plate_read      MH01AU0059 
+known_plates    19.6s needs_review    MH01AU0055 frames disagree
+known_plates    22.2s plate_read      MH01DB1477 
+known_plates    24.8s plate_read      MH04HM4154 
+known_plates    27.4s needs_review    H12DE14 frames disagree
+known_plates    30.0s plate_read      MH20CS1941 
+known_plates    32.6s needs_review    MH48AW0001 frames disagree
+known_plates    35.2s plate_read      PY05A8339 
+known_plates    37.8s needs_review    UP14AF3804 frames disagree
+{
+  "cameras": 1,
+  "frames": 970,
+  "seconds": 25.33,
+  "fps_total": 38.3,
+  "ms_per_frame": {
+    "wait_for_video": 0.06,
+    "find_vehicles": 9.35,
+    "find_plates": 9.45,
+    "crop_and_read": 1.84,
+    "track": 0.09,
+    "draw_and_save": 5.28
+  },
+  "photos": 8,
+  "events": {
+    "needs_review": 14,
+    "plate_read": 9,
+    "no_plate_read": 2
+  }
+}

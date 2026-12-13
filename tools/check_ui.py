@@ -1,8 +1,10 @@
 """Use the video page as a person would, through its web address, and check the result.
 
-Adds a video, presses Start, waits for the end and expects at least one plate read::
+Adds a video and/or photos, presses Start, waits for the end and expects at least one
+plate read::
 
     python3 tools/check_ui.py --video samples/known_plates.mp4 --every 5
+    python3 tools/check_ui.py --photos photos/*.jpg
 """
 
 from __future__ import annotations
@@ -13,6 +15,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import quote
 from pathlib import Path
 
 
@@ -42,15 +45,20 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--url", default="http://127.0.0.1:8000")
-    parser.add_argument("--video", type=Path, required=True)
+    parser.add_argument("--video", type=Path, default=None)
+    parser.add_argument("--photos", type=Path, nargs="*", default=[])
     parser.add_argument("--every", type=int, default=1)
     parser.add_argument("--cameras", type=int, default=1, help="add the video this many times")
     parser.add_argument("--timeout", type=float, default=900)
     args = parser.parse_args()
+    if args.video is None and not args.photos:
+        parser.error("give --video, --photos or both")
     wait_for_server(args.url, 120)
     call(f"{args.url}/clear", b"")
-    for _ in range(args.cameras):
+    for _ in range(args.cameras if args.video else 0):
         call(f"{args.url}/videos?name={args.video.name}", args.video.read_bytes())
+    for photo in args.photos:
+        call(f"{args.url}/videos?name={photo.name}", photo.read_bytes())
     call(f"{args.url}/start", json.dumps({"every": args.every}).encode())
     deadline = time.time() + args.timeout
     while True:
@@ -63,11 +71,15 @@ def main() -> int:
             return 1
         time.sleep(1)
     reads = [e["plate"] for e in state["events"] if e["kind"] == "plate_read"]
+    photos = [e for e in state["events"] if e["photo"]]
+    if args.photos and len({e["camera"] for e in photos}) != len(args.photos):
+        print("not every photo gave an event", file=sys.stderr)
+        return 1
     print(json.dumps({k: state[k] for k in ("status", "error", "seconds", "cameras")}, indent=2))
     print(f"{len(state['events'])} events, plates read: {', '.join(reads) or 'none'}")
     if state["status"] == "failed" or not reads:
         return 1
-    call(f"{args.url}/frame?camera={next(iter(state['cameras']))}")  # raises if missing
+    call(f"{args.url}/frame?camera={quote(next(iter(state['cameras'])))}")  # raises if missing
     for event in state["events"]:
         if event["picture"]:
             call(f"{args.url}/{event['picture']}")

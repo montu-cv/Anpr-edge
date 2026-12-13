@@ -10,6 +10,8 @@ plates as one batch, and updates each camera's tracks::
 
 The detectors see each frame shrunk to 640 px. Plates are cropped from the full
 frame ("detect low, read high"), as in ``anpr.train.evaluate``.
+
+:func:`read_photo` runs the same models on one still photo.
 """
 
 from __future__ import annotations
@@ -33,7 +35,7 @@ from anpr.eval.detection_metrics import Box
 from anpr.postprocess.indian_format import correct_plate
 from anpr.tracking.voting import DuplicateFilter, FrameRead
 from anpr.train.evaluate import COCO_VEHICLES, CROP_HEIGHT, LAYOUTS, Reader, usable_corners
-from anpr.video.events import Event, Rules, make_event
+from anpr.video.events import Event, Rules, make_event, photo_outcome, vehicle_around
 from anpr.video.tracker import Track, Tracker
 
 DETECT_SIZE = 640
@@ -89,10 +91,15 @@ class VideoSource:
         """Process every ``every``-th frame, up to ``max_frames`` processed frames."""
         self._capture = cv2.VideoCapture(str(path))
         if not self._capture.isOpened():
-            raise ValueError(f"cannot open the video {path}")
+            raise ValueError(
+                f"cannot open the video {Path(path).name}: the file is incomplete (an "
+                "interrupted download, for example) or in a format OpenCV cannot read"
+            )
         rate = self._capture.get(cv2.CAP_PROP_FPS)
         self.fps = rate if 1 <= rate <= 240 else 25.0  # some files do not say
         self.height = int(self._capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        count = self._capture.get(cv2.CAP_PROP_FRAME_COUNT)
+        self.duration = count / self.fps if count > 0 else 0.0  # seconds; 0 if not known
         self._every, self._max = every, max_frames
         self._ready: queue.Queue[Frame | None] = queue.Queue(maxsize=8)
         self._stopped = threading.Event()
@@ -103,8 +110,9 @@ class VideoSource:
         while not self._stopped.is_set() and self._capture.grab():
             if index % self._every == 0:
                 ok, image = self._capture.retrieve()
-                if not ok:
-                    return
+                if not ok:  # a damaged frame, common in CCTV exports: skip it, not the video
+                    index += 1
+                    continue
                 yield Frame(index, image, shrink(image))
                 taken += 1
                 if self._max is not None and taken >= self._max:
@@ -211,9 +219,14 @@ class Models:
 class Camera:
     """One camera's state: its tracks and the plates it reported recently."""
 
-    def __init__(self, name: str, fps: float, height: int, every: int = 1) -> None:
-        """``every`` is the step between processed frames; the tracker allows 0.5 s gaps."""
-        self.name, self.fps, self.height = name, fps, height
+    def __init__(
+        self, name: str, fps: float, height: int, every: int = 1, duration: float = 0.0
+    ) -> None:
+        """``every`` is the step between processed frames; the tracker allows 0.5 s gaps.
+
+        ``duration`` is the video's length in seconds, or 0 when it is not known.
+        """
+        self.name, self.fps, self.height, self.duration = name, fps, height, duration
         self.tracker = Tracker(max_gap=max(round(fps / 2), 3 * every))
         self.recent = DuplicateFilter(window_seconds=5.0)
 
@@ -327,16 +340,28 @@ def run(
     every: int = 1,
     max_frames: int | None = None,
     stopped: Callable[[], bool] = lambda: False,
+    on_unreadable: Callable[[str, str], None] | None = None,
 ) -> dict:
     """Process ``(camera name, video)`` pairs together; return the measured speed.
 
     ``on_frame`` is called after each processed frame (for drawing); ``stopped`` is
-    polled once per step, so a caller can end the run early.
+    polled once per step, so a caller can end the run early. A video that cannot be
+    opened raises ``ValueError``, or, with ``on_unreadable(name, reason)``, is left out.
     """
-    sources = [VideoSource(path, every, max_frames) for _, path in videos]
+    sources, names = [], []
+    for name, path in videos:
+        try:
+            sources.append(VideoSource(path, every, max_frames))
+            names.append(name)
+        except ValueError as error:
+            if on_unreadable is None:
+                for source in sources:
+                    source.stop()
+                raise
+            on_unreadable(name, str(error))
     cameras = [
-        Camera(name, source.fps, source.height, every)
-        for (name, _), source in zip(videos, sources, strict=True)
+        Camera(name, source.fps, source.height, every, source.duration)
+        for name, source in zip(names, sources, strict=True)
     ]
     engine = Engine(models, rules or Rules())
     active = list(zip(cameras, sources, strict=True))
@@ -367,7 +392,7 @@ def run(
             source.stop()
     elapsed = time.perf_counter() - started
     return {
-        "cameras": len(videos),
+        "cameras": len(cameras),
         "frames": processed,
         "seconds": round(elapsed, 2),
         "fps_total": round(processed / elapsed, 1) if elapsed else 0.0,
@@ -376,3 +401,56 @@ def run(
             for stage, spent in engine.seconds.items()
         },
     }
+
+
+def read_photo(
+    models: Models, path: Path | str, name: str, watchlist: frozenset[str] = frozenset()
+) -> tuple[list[tuple[Event, np.ndarray]], np.ndarray]:
+    """Events for one still photo, each with its picture, and the photo with boxes drawn.
+
+    Every plate found gives one event (:func:`anpr.video.events.photo_outcome`); a photo
+    with no plate gives one ``no_plate_read`` event, so each photo is accounted for.
+    """
+    image = cv2.imread(str(path))  # applies the EXIF orientation
+    if image is None:
+        raise ValueError(f"cannot open the photo {Path(path).name}: incomplete or not a picture")
+    frame = Frame(0, image, shrink(image))
+    vehicles = models.find_vehicles([frame])[0]
+    plates = sorted(models.find_plates([frame])[0], key=lambda p: p.box[0])
+    reads = models.reader.read_scored(
+        [plate_crop(image, p.corners) for p in plates], [p.layout for p in plates]
+    )
+    scale = min(1.0, 1280 / image.shape[1])
+    picture = cv2.resize(image, (round(image.shape[1] * scale), round(image.shape[0] * scale)))
+
+    def mark(box: Box, colour: tuple[int, int, int], label: str = "") -> None:
+        x1, y1, x2, y2 = (round(v * scale) for v in box)
+        cv2.rectangle(picture, (x1, y1), (x2, y2), colour, 2)
+        if label:
+            cv2.putText(picture, label, (x1, max(14, y1 - 6)), 0, 0.6, (0, 0, 0), 4)
+            cv2.putText(picture, label, (x1, max(14, y1 - 6)), 0, 0.6, colour, 2)
+
+    for box, _ in vehicles:
+        mark(box, (160, 160, 160))
+    found = []
+    for number, (plate, (text, confidence)) in enumerate(zip(plates, reads, strict=True), 1):
+        kind, shown, reason = photo_outcome(text, watchlist)
+        around, vehicle = vehicle_around(plate.box, vehicles)
+        event = Event(name, number, kind, shown, vehicle, 0.0, 0.0, 1, round(confidence, 3), reason)
+        found.append((event, _cut(image, around)))
+        mark(plate.box, COLOURS[kind != "needs_review"], shown)
+    if not plates:
+        areas = [((b[2] - b[0]) * (b[3] - b[1]), kind) for b, kind in vehicles]
+        vehicle = max(areas)[1] if areas else "unknown"
+        event = Event(name, 1, "no_plate_read", "", vehicle, 0.0, 0.0, 0, 0.0, "no plate found")
+        found.append((event, shrink(image)))
+    return found, picture
+
+
+def _cut(image: np.ndarray, box: Box) -> np.ndarray:
+    """The part of ``image`` inside ``box``, clipped to the image; the whole image if empty."""
+    height, width = image.shape[:2]
+    x1, y1 = max(0, int(box[0])), max(0, int(box[1]))
+    x2, y2 = min(width, int(box[2]) + 1), min(height, int(box[3]) + 1)
+    part = image[y1:y2, x1:x2]
+    return part.copy() if part.size else shrink(image)

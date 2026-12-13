@@ -1,4 +1,4 @@
-"""A local web page for the video engine: add videos, press Start, watch the events.
+"""A local web page for the video engine: add videos or photos, press Start, watch the events.
 
     python -m anpr.video.ui            # then open http://127.0.0.1:8000
 
@@ -23,13 +23,13 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 from anpr.postprocess.text import canonicalize
-from anpr.video.events import Event, Rules
+from anpr.video.events import Event, Rules, is_photo, unreadable
 
 PAGE = Path(__file__).with_name("ui.html")
 SAMPLE = Path(__file__).resolve().parents[3] / "samples" / "known_plates.mp4"
 MAX_VIDEOS = 4
-MAX_BYTES = 2 * 1024**3
-VIDEO_TYPES = (".mp4", ".avi", ".mkv", ".mov", ".webm")
+MAX_PHOTOS = 100
+SPARE_BYTES = 1024**3  # disk space left free after an upload; there is no other size limit
 BUSY = ("loading", "running")
 
 
@@ -56,6 +56,7 @@ class Session:
         self.events: list[dict] = []
         self.pictures: dict[str, bytes] = {}
         self.frames: dict[str, int] = {}
+        self.progress: dict[str, tuple[int, int]] = {}
         self.started = self.ended = 0.0
 
     @property
@@ -63,25 +64,35 @@ class Session:
         """Folder of the current run's files."""
         return self.folder / f"run_{self.runs}"
 
+    def _room_for(self, path: Path) -> None:
+        """Refuse a file beyond the limit for its kind (call with the lock held)."""
+        if is_photo(path):
+            if sum(is_photo(p) for p in self.videos) >= MAX_PHOTOS:
+                raise Refused(f"at most {MAX_PHOTOS} photos")
+        elif sum(not is_photo(p) for p in self.videos) >= MAX_VIDEOS:
+            raise Refused(f"at most {MAX_VIDEOS} videos")
+
     def new_video(self, name: str) -> Path:
-        """Where to store an uploaded video; refuses wrong types and too many videos."""
+        """Where to store an uploaded file; refuses too many.
+
+        Photos are known by their extension. Any other file is taken as a video, in any
+        format: FFmpeg, inside OpenCV, reads most, and the run reports one it cannot open.
+        """
         safe = re.sub(r"[^A-Za-z0-9._-]", "_", Path(name).name).lstrip(".")
-        if Path(safe).suffix.lower() not in VIDEO_TYPES:
-            raise Refused(f"not a video file: {name}")
+        if not safe:
+            raise Refused("the file needs a name")
         with self.lock:
             if self.status in BUSY:
-                raise Refused("stop the run before adding videos")
-            if len(self.videos) >= MAX_VIDEOS:
-                raise Refused(f"at most {MAX_VIDEOS} videos")
+                raise Refused("stop the run before adding files")
+            self._room_for(Path(safe))
         place = self.folder / "videos" / str(time.time_ns())
         place.mkdir(parents=True)
         return place / safe
 
     def add_video(self, path: Path) -> None:
-        """Add a complete video as the next camera."""
+        """Add a complete video (the next camera) or photo."""
         with self.lock:
-            if len(self.videos) >= MAX_VIDEOS:
-                raise Refused(f"at most {MAX_VIDEOS} videos")
+            self._room_for(path)
             self.videos.append(path)
 
     def clear(self) -> None:
@@ -119,15 +130,21 @@ class Session:
             self.status, self.started = "running", time.time()
             self.device = device or self.device
 
-    def add_event(self, event: Event, picture: str) -> None:
-        """Called by the job for every event."""
+    def add_event(self, event: Event, picture: str, photo: bool = False) -> None:
+        """Called by the job for every event; ``photo`` marks one from a still photo."""
         with self.lock:
-            self.events.append({**asdict(event), "picture": picture})
+            self.events.append({**asdict(event), "picture": picture, "photo": photo})
 
-    def add_frame(self, camera: str, picture: bytes | None) -> None:
-        """Called by the job after every frame; ``picture`` is a JPEG, or ``None`` to skip it."""
+    def add_frame(
+        self, camera: str, picture: bytes | None, at: float = 0.0, length: float = 0.0
+    ) -> None:
+        """Called by the job after every frame; ``picture`` is a JPEG, or ``None`` to skip it.
+
+        ``at`` and ``length`` (seconds into the video, and its length) show the progress.
+        """
         with self.lock:
             self.frames[camera] = self.frames.get(camera, 0) + 1
+            self.progress[camera] = (round(at), round(length))
             if picture is not None:
                 self.pictures[camera] = picture
 
@@ -144,7 +161,12 @@ class Session:
                 "seconds": round(seconds, 1),
                 "device": self.device,
                 "cameras": {
-                    name: {"frames": count, "fps": round(count / max(seconds, 0.001), 1)}
+                    name: {
+                        "frames": count,
+                        "fps": round(count / max(seconds, 0.001), 1),
+                        "at": self.progress[name][0],
+                        "length": self.progress[name][1],
+                    }
                     for name, count in self.frames.items()
                 },
                 "events": self.events[after:],
@@ -152,12 +174,12 @@ class Session:
 
 
 def engine_job(session: Session, every: int, watchlist: frozenset[str]) -> None:
-    """Run the video engine for the page."""
+    """Run the engine for the page: the photos first, then all videos together."""
     # pylint: disable=import-outside-toplevel
     import cv2
 
     from anpr.video.cli import Saver, add_model_options, camera_names
-    from anpr.video.engine import Camera, Frame, Models, draw, run
+    from anpr.video.engine import Camera, Frame, Models, draw, read_photo, run
     from anpr.video.tracker import Track
 
     if session.models is None:
@@ -171,24 +193,43 @@ def engine_job(session: Session, every: int, watchlist: frozenset[str]) -> None:
     def on_event(event: Event, track: Track) -> None:
         session.add_event(event, saver.event(event, track))
 
+    def skip(name: str, photo: bool = False) -> None:
+        """A file that cannot be opened: say so in the events and go on."""
+        session.add_event(unreadable(name), saver.save(unreadable(name), None), photo)
+
     def on_frame(camera: Camera, frame: Frame) -> None:
         picture = None
         if time.time() - shown.get(camera.name, 0.0) > 0.15:  # the page shows about 5 a second
             shown[camera.name] = time.time()
             drawn = draw(frame, camera.tracker.live, width=960)
             picture = cv2.imencode(".jpg", drawn)[1].tobytes()
-        session.add_frame(camera.name, picture)
+        session.add_frame(camera.name, picture, frame.index / camera.fps, camera.duration)
 
     session.running(session.models.device)
+    named = list(zip(camera_names(session.videos), session.videos, strict=True))
     try:
+        for name, path in (item for item in named if is_photo(item[1])):
+            if session.stop.is_set():
+                break
+            try:
+                found, picture = read_photo(session.models, path, name, watchlist)
+            except ValueError:
+                skip(name, photo=True)
+                continue
+            for event, evidence in found:
+                session.add_event(event, saver.save(event, evidence), photo=True)
+            session.add_frame("all photos", cv2.imencode(".jpg", picture)[1].tobytes())
+        if session.stop.is_set():
+            return
         run(
-            list(zip(camera_names(session.videos), session.videos, strict=True)),
+            [item for item in named if not is_photo(item[1])],
             session.models,
             Rules(watchlist=watchlist),
             on_event,
             on_frame,
             every,
             stopped=session.stop.is_set,
+            on_unreadable=lambda name, _: skip(name),
         )
     finally:
         saver.close()
@@ -283,8 +324,24 @@ class Handler(BaseHTTPRequestHandler):
         return int(length)
 
     def _receive(self, name: str) -> None:
-        left = self._length(MAX_BYTES)
-        target = self.session.new_video(name)
+        length = self.headers.get("Content-Length", "")
+        left = int(length) if length.isdigit() else 0
+        try:
+            if not left:
+                raise Refused(f"the file is empty: {name}")
+            free = shutil.disk_usage(self.session.folder).free
+            if left > free - SPARE_BYTES:
+                raise Refused(
+                    f"not enough disk space for {name}: it needs {left / 1e9:.1f} GB "
+                    f"and {free / 1e9:.1f} GB is free (1 GB is kept spare)"
+                )
+            target = self.session.new_video(name)
+        except Refused:
+            # Read the refused file to its end: a browser that is still sending when the
+            # connection closes shows "NetworkError" instead of the reason.
+            while left > 0 and (chunk := self.rfile.read(min(left, 1 << 20))):
+                left -= len(chunk)
+            raise
         with target.open("wb") as handle:
             while left > 0:
                 chunk = self.rfile.read(min(left, 1 << 20))
