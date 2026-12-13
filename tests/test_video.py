@@ -1,5 +1,8 @@
 """Tests for the video tracker, the event rules and the stream arithmetic."""
 
+import tempfile
+from pathlib import Path
+
 from _helpers import need
 from anpr.tracking.voting import FrameRead
 from anpr.video.events import Rules, make_event
@@ -174,8 +177,6 @@ def test_engine_reports_one_event_for_a_filmed_vehicle():
     """The whole engine on a short generated video, with stand-ins for the networks."""
     for module in ("cv2", "torch", "ultralytics"):
         need(module)
-    import tempfile
-    from pathlib import Path
     from types import SimpleNamespace
 
     import cv2

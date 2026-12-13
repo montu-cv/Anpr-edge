@@ -420,7 +420,8 @@ Every wrong read is put in one cause class (`anpr.eval.failures`):
 **substitution** (other single swaps) and **mixed**.
 
 This analysis was made on run 3 and led to run 4: the evidence column below is
-run 3's, and the corner row gives run 4's outcome. The pictures are from run 3
+run 3's, and run 4's outcome is given where it is marked "run 4" (corners,
+lookalikes, real photos). The pictures are from run 3
 too, picked by fixed rules, not by hand:
 - whole photos with the labelled plate in green and the detector's corners in
   red, truth and read under each, wins and failures side by side;
