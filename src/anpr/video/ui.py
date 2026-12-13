@@ -48,6 +48,7 @@ class Session:
         self.models: object | None = None  # kept between runs, as loading takes seconds
         self.stop = threading.Event()
         self.runs = 0
+        self.device = ""  # where the models run, once they are loaded
         self._reset("idle")
 
     def _reset(self, status: str) -> None:
@@ -112,10 +113,11 @@ class Session:
         with self.lock:
             self.status, self.error, self.ended = status, error, time.time()
 
-    def running(self) -> None:
-        """Called by the job once the models are loaded: the clock starts."""
+    def running(self, device: str = "") -> None:
+        """Called by the job once the models are loaded on ``device``: the clock starts."""
         with self.lock:
             self.status, self.started = "running", time.time()
+            self.device = device or self.device
 
     def add_event(self, event: Event, picture: str) -> None:
         """Called by the job for every event."""
@@ -140,6 +142,7 @@ class Session:
                 "videos": [path.name for path in self.videos],
                 "sample": SAMPLE.is_file(),
                 "seconds": round(seconds, 1),
+                "device": self.device,
                 "cameras": {
                     name: {"frames": count, "fps": round(count / max(seconds, 0.001), 1)}
                     for name, count in self.frames.items()
@@ -176,7 +179,7 @@ def engine_job(session: Session, every: int, watchlist: frozenset[str]) -> None:
             picture = cv2.imencode(".jpg", drawn)[1].tobytes()
         session.add_frame(camera.name, picture)
 
-    session.running()
+    session.running(session.models.device)
     try:
         run(
             list(zip(camera_names(session.videos), session.videos, strict=True)),

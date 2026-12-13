@@ -149,6 +149,11 @@ class Models:
     ) -> None:
         """Load the models on the GPU when there is one, else on the CPU."""
         cuda = torch.cuda.is_available()
+        self.device = (  # shown on the web page
+            f"GPU: {torch.cuda.get_device_name(0)}, FP16"
+            if cuda
+            else f"CPU, {torch.get_num_threads()} threads"
+        )
         self.vehicles = YOLO(str(vehicles), task="detect")
         names = self.vehicles.names
         self.kinds = COCO_VEHICLES if len(names) == 80 else names  # 80 classes: a COCO model

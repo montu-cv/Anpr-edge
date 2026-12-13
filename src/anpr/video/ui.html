@@ -196,7 +196,8 @@ async function refresh() {
   const busy = state.status === "loading" || state.status === "running";
   const videos = state.videos.length ? "Videos: " + state.videos.join(", ") : "No videos added yet.";
   const total = Object.values(state.cameras).reduce((sum, c) => sum + c.fps, 0);
-  const progress = WORDS[state.status] + (total ? ` · ${total.toFixed(0)} fps over all cameras` : "");
+  const progress = [WORDS[state.status], state.device,
+                    total ? `${total.toFixed(0)} fps over all cameras` : ""].filter(Boolean).join(" · ");
   const failed = problem || (state.status === "failed" ? `The run failed: ${state.error}` : "");
   $("status").textContent = uploading || failed || [progress, videos].filter(Boolean).join(" · ");
   $("status").className = failed && !uploading ? "bad" : "";

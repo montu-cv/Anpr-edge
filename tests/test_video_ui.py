@@ -19,7 +19,7 @@ def event(number):
 
 def fake_job(session, every, watchlist):
     """Two events and a frame, then wait until the page presses Stop."""
-    session.running()
+    session.running("CPU, 4 threads")
     (session.out / "evidence").mkdir(parents=True)
     (session.out / "evidence" / "one.jpg").write_bytes(b"picture")
     session.add_event(event(1), "evidence/one.jpg")
@@ -72,6 +72,7 @@ def test_upload_start_watch_and_stop():
                 break
             time.sleep(0.02)
         assert (state["status"], state["videos"]) == ("running", ["gate_1.mp4"])
+        assert state["device"] == "CPU, 4 threads"
         assert [e["track_id"] for e in state["events"]] == [2]  # only what the page lacks
         assert list(state["cameras"]) == ["every 2 ['MH12AB1234']"]
         assert call("/evidence/one.jpg") == (200, b"picture")

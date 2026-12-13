@@ -199,6 +199,8 @@ The command writes `events.csv`, one picture per event and an annotated video
 per camera. The page takes up to four videos and a watchlist, and shows the live
 pictures, the frame rate and the events, with a CSV download. The container runs
 on the CPU, so it is slow; on a GPU machine run `python -m anpr.video.ui`.
+The engine uses an NVIDIA GPU with FP16 when PyTorch can see one, else the CPU; the
+page shows which (for example "GPU: Tesla T4, FP16" or "CPU, 8 threads").
 
 Events are `plate_read`, `watchlist_match`, `needs_review` (the reads were not
 certain enough) and `no_plate_read`.
