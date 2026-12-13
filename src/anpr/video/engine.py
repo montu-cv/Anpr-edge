@@ -89,7 +89,12 @@ class VideoSource:
 
     def __init__(self, path: Path | str, every: int = 1, max_frames: int | None = None) -> None:
         """Process every ``every``-th frame, up to ``max_frames`` processed frames."""
-        self._capture = cv2.VideoCapture(str(path))
+        # FFmpeg only: OpenCV's own AVI reader "opens" any AVI but decodes only MJPEG, so an
+        # H.264 AVI from a recorder would give no frames instead of an error.
+        ffmpeg = cv2.videoio_registry.hasBackend(cv2.CAP_FFMPEG)
+        self._capture = cv2.VideoCapture(str(path), cv2.CAP_FFMPEG if ffmpeg else cv2.CAP_ANY)
+        self.name = Path(path).name
+        self.decoded = 0  # frames decoded so far
         if not self._capture.isOpened():
             raise ValueError(
                 f"cannot open the video {Path(path).name}: the file is incomplete (an "
@@ -113,6 +118,7 @@ class VideoSource:
                 if not ok:  # a damaged frame, common in CCTV exports: skip it, not the video
                     index += 1
                     continue
+                self.decoded += 1
                 yield Frame(index, image, shrink(image))
                 taken += 1
                 if self._max is not None and taken >= self._max:
@@ -346,7 +352,8 @@ def run(
 
     ``on_frame`` is called after each processed frame (for drawing); ``stopped`` is
     polled once per step, so a caller can end the run early. A video that cannot be
-    opened raises ``ValueError``, or, with ``on_unreadable(name, reason)``, is left out.
+    opened raises ``ValueError``, or, with ``on_unreadable(name, reason)``, is left out;
+    ``on_unreadable`` also hears of a video that opened but gave no frame.
     """
     sources, names = [], []
     for name, path in videos:
@@ -371,10 +378,12 @@ def run(
             waiting = time.perf_counter()
             taken = [(camera, source, source.next()) for camera, source in active]
             engine.seconds["wait_for_video"] += time.perf_counter() - waiting
-            for camera, _, frame in taken:
+            for camera, source, frame in taken:
                 if frame is None:
                     for event, track in camera.events(camera.tracker.flush(), engine.rules):
                         on_event(event, track)
+                    if not source.decoded and on_unreadable is not None:
+                        on_unreadable(camera.name, f"no frame of {source.name} could be decoded")
             active = [(camera, source) for camera, source, frame in taken if frame is not None]
             batch = [(camera, frame) for camera, _, frame in taken if frame is not None]
             if not batch:
