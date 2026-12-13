@@ -230,6 +230,82 @@ def test_a_video_that_cannot_be_opened_is_left_out_when_asked():
             raise AssertionError("an unreadable video was accepted without on_unreadable")
 
 
+def _small_video(folder, frames=30):
+    """A short MP4 written with OpenCV."""
+    import cv2  # pylint: disable=import-outside-toplevel
+    import numpy as np  # pylint: disable=import-outside-toplevel
+
+    path = Path(folder) / "small.mp4"
+    writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), 25, (160, 120))
+    for k in range(frames):
+        writer.write(np.full((120, 160, 3), k * 8, dtype=np.uint8))
+    writer.release()
+    return path
+
+
+def _read_all(source):
+    frames = []
+    while (frame := source.next()) is not None:
+        frames.append(frame.index)
+    return frames
+
+
+def test_videos_are_read_by_opencv_and_by_pyav_when_opencv_fails():
+    for module in ("cv2", "torch", "ultralytics", "av"):
+        need(module)
+    from anpr.video import engine  # pylint: disable=import-outside-toplevel
+
+    with tempfile.TemporaryDirectory() as folder:
+        path = _small_video(folder)
+        source = engine.VideoSource(path, every=2)
+        assert source.reader == "OpenCV" and source.height == 120
+        assert _read_all(source) == list(range(0, 30, 2))
+        opencv = engine.open_opencv
+        try:
+            engine.open_opencv = lambda path: None  # as for a recorder's AVI it cannot open
+            source = engine.VideoSource(path, every=2)
+            assert source.reader == "PyAV" and source.height == 120
+            assert _read_all(source) == list(range(0, 30, 2))
+        finally:
+            engine.open_opencv = opencv
+
+
+def test_damaged_frames_are_skipped_and_a_silent_decoder_is_replaced():
+    for module in ("cv2", "torch", "ultralytics", "av"):
+        need(module)
+    from anpr.video import engine  # pylint: disable=import-outside-toplevel
+
+    with tempfile.TemporaryDirectory() as folder:
+        path = _small_video(folder)
+        opencv = engine.open_opencv
+
+        def damaged(path):  # frames 0-4 and every 7th cannot be decoded
+            decoder = opencv(path)
+            frames = decoder.frames
+
+            def broken(every):
+                for index, image in frames(every):
+                    yield index, None if index < 5 or index % 7 == 0 else image
+
+            decoder.frames = broken
+            return decoder
+
+        def silent(path):  # opens, but no frame decodes
+            decoder = opencv(path)
+            decoder.frames = lambda every: ((k, None) for k in range(10_000))
+            return decoder
+
+        try:
+            engine.open_opencv = damaged
+            source = engine.VideoSource(path)
+            assert source.reader == "OpenCV"
+            assert _read_all(source) == [k for k in range(5, 30) if k % 7]
+            engine.open_opencv = silent
+            assert engine.VideoSource(path).reader == "PyAV"
+        finally:
+            engine.open_opencv = opencv
+
+
 def test_photo_rules_accept_only_reads_that_fit_a_plate_format():
     from anpr.video.events import is_photo, photo_outcome  # pylint: disable=import-outside-toplevel
 

@@ -473,7 +473,7 @@ for name, target in (('anpr_code', CODE), ('anpr_models', MODELS)):
         "code",
         """R = WORK / 'results'
 stage('gpu', 'nvidia-smi', must=True)
-stage('install', f'{PY} -m pip install -q ultralytics onnx onnxruntime', must=True)
+stage('install', f'{PY} -m pip install -q ultralytics av onnx onnxruntime', must=True)
 stage('models', f'sha256sum {MODELS}/*.pt')  # which checkpoints this run used
 stage('tests', f'cd {CODE} && {PY} tools/run_tests.py')
 """

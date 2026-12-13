@@ -16,6 +16,7 @@ frame ("detect low, read high"), as in ``anpr.train.evaluate``.
 
 from __future__ import annotations
 
+import itertools
 import queue
 import threading
 import time
@@ -84,46 +85,146 @@ def plate_crop(frame: np.ndarray, corners: Sequence[tuple[float, float]]) -> Ima
     return rectify(part, tuple((x - left, y - top) for x, y in corners), CROP_HEIGHT)
 
 
+PROBE_FRAMES = 750  # a decoder that gives no frame in the first 30 s or so is replaced
+Frames = Iterator[tuple[int, "np.ndarray | None"]]  # (index, BGR image, or None if damaged)
+
+
+@dataclass
+class Decoder:
+    """An open video: ``frames(every)`` gives ``(index, BGR image or None if damaged)``."""
+
+    frames: Callable[[int], Frames]
+    fps: float  # 0 when the file does not say
+    count: float  # number of frames; 0 when the file does not say
+    close: Callable[[], None]
+
+
+def open_opencv(path: Path | str) -> Decoder | None:
+    """OpenCV's FFmpeg reader, or ``None`` if it cannot open the file.
+
+    FFmpeg only: OpenCV's own AVI reader "opens" any AVI but decodes only MJPEG, so an
+    H.264 AVI from a recorder would give no frames instead of an error.
+    """
+    ffmpeg = cv2.videoio_registry.hasBackend(cv2.CAP_FFMPEG)
+    capture = cv2.VideoCapture(str(path), cv2.CAP_FFMPEG if ffmpeg else cv2.CAP_ANY)
+    if not capture.isOpened():
+        capture.release()
+        return None
+
+    def frames(every: int) -> Frames:
+        index = 0
+        while capture.grab():
+            if index % every == 0:
+                ok, image = capture.retrieve()
+                yield index, image if ok else None
+            index += 1
+
+    fps, count = capture.get(cv2.CAP_PROP_FPS), capture.get(cv2.CAP_PROP_FRAME_COUNT)
+    return Decoder(frames, fps, count, capture.release)
+
+
+def open_pyav(path: Path | str) -> Decoder | None:
+    """PyAV's own FFmpeg, more forgiving with recorder exports; ``None`` if it cannot help.
+
+    Packets that fail to decode are skipped, so a damaged stretch costs only its frames.
+    """
+    try:
+        import av  # pylint: disable=import-outside-toplevel
+    except ImportError:
+        return None
+    try:
+        box = av.open(str(path))
+        stream = box.streams.video[0]
+    except (av.FFmpegError, IndexError):
+        return None
+    stream.thread_type = "AUTO"
+
+    def frames(every: int) -> Frames:
+        index = 0
+        for packet in box.demux(stream):
+            try:
+                pictures = packet.decode()
+            except av.FFmpegError:
+                continue
+            for picture in pictures:
+                if index % every == 0:
+                    yield index, picture.to_ndarray(format="bgr24")
+                index += 1
+
+    fps = float(stream.average_rate or stream.guessed_rate or 0)
+    return Decoder(frames, fps, float(stream.frames or 0), box.close)
+
+
+def first_frame(frames: Frames) -> tuple[int, np.ndarray] | None:
+    """The first frame that decodes, if one does within ``PROBE_FRAMES``; else ``None``.
+
+    >>> first_frame(iter([(0, None), (1, "image"), (2, "next")]))
+    (1, 'image')
+    >>> first_frame(iter([(0, None), (PROBE_FRAMES + 1, None), (PROBE_FRAMES + 2, "late")]))
+    """
+    for index, image in frames:
+        if image is not None:
+            return index, image
+        if index > PROBE_FRAMES:
+            return None
+    return None
+
+
 class VideoSource:
-    """Decodes one video in its own thread and keeps a few frames ready."""
+    """Decodes one video in its own thread and keeps a few frames ready.
+
+    OpenCV reads the video; if it cannot open it, or decodes no frame near the start, PyAV
+    (when installed) tries instead. ``reader`` says which one is used.
+    """
 
     def __init__(self, path: Path | str, every: int = 1, max_frames: int | None = None) -> None:
         """Process every ``every``-th frame, up to ``max_frames`` processed frames."""
-        # FFmpeg only: OpenCV's own AVI reader "opens" any AVI but decodes only MJPEG, so an
-        # H.264 AVI from a recorder would give no frames instead of an error.
-        ffmpeg = cv2.videoio_registry.hasBackend(cv2.CAP_FFMPEG)
-        self._capture = cv2.VideoCapture(str(path), cv2.CAP_FFMPEG if ffmpeg else cv2.CAP_ANY)
         self.name = Path(path).name
         self.decoded = 0  # frames decoded so far
-        if not self._capture.isOpened():
+        opened = self._open(path, every)
+        if opened is None:
             raise ValueError(
-                f"cannot open the video {Path(path).name}: the file is incomplete (an "
-                "interrupted download, for example) or in a format OpenCV cannot read"
+                f"cannot open the video {self.name}: the file is incomplete (an interrupted "
+                "download, for example) or in a format that neither OpenCV nor PyAV can read"
             )
-        rate = self._capture.get(cv2.CAP_PROP_FPS)
-        self.fps = rate if 1 <= rate <= 240 else 25.0  # some files do not say
-        self.height = int(self._capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
-        count = self._capture.get(cv2.CAP_PROP_FRAME_COUNT)
-        self.duration = count / self.fps if count > 0 else 0.0  # seconds; 0 if not known
-        self._every, self._max = every, max_frames
+        self.reader, decoder, first, self._rest = opened
+        self._decoder, self._first = decoder, first
+        self.fps = decoder.fps if 1 <= decoder.fps <= 240 else 25.0  # some files do not say
+        self.height = first[1].shape[0]
+        self.duration = decoder.count / self.fps if decoder.count > 0 else 0.0  # 0: unknown
+        self._max = max_frames
         self._ready: queue.Queue[Frame | None] = queue.Queue(maxsize=8)
         self._stopped = threading.Event()
         threading.Thread(target=self._decode, daemon=True).start()
 
+    @staticmethod
+    def _open(
+        path: Path | str, every: int
+    ) -> tuple[str, Decoder, tuple[int, np.ndarray], Frames] | None:
+        """``(reader name, decoder, first frame, the frames after it)``, or ``None``."""
+        for reader, opener in (("OpenCV", open_opencv), ("PyAV", open_pyav)):
+            decoder = opener(path)
+            if decoder is None:
+                continue
+            frames = decoder.frames(every)
+            first = first_frame(frames)
+            if first is not None:
+                return reader, decoder, first, frames
+            decoder.close()
+        return None
+
     def _frames(self) -> Iterator[Frame]:
-        index = taken = 0
-        while not self._stopped.is_set() and self._capture.grab():
-            if index % self._every == 0:
-                ok, image = self._capture.retrieve()
-                if not ok:  # a damaged frame, common in CCTV exports: skip it, not the video
-                    index += 1
-                    continue
-                self.decoded += 1
-                yield Frame(index, image, shrink(image))
-                taken += 1
-                if self._max is not None and taken >= self._max:
-                    return
-            index += 1
+        taken = 0
+        for index, image in itertools.chain([self._first], self._rest):
+            if self._stopped.is_set():
+                return
+            if image is None:  # a damaged frame, common in CCTV exports: skip it, not the video
+                continue
+            self.decoded += 1
+            yield Frame(index, image, shrink(image))
+            taken += 1
+            if self._max is not None and taken >= self._max:
+                return
 
     def _put(self, item: Frame | None) -> None:
         while not self._stopped.is_set():
@@ -138,7 +239,7 @@ class VideoSource:
             for frame in self._frames():
                 self._put(frame)
         finally:
-            self._capture.release()
+            self._decoder.close()
             self._put(None)  # always sent, so the reader of the queue never waits forever
 
     def next(self) -> Frame | None:

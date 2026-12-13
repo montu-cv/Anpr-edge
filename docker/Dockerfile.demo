@@ -7,9 +7,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH=/app/src \
     YOLO_CONFIG_DIR=/tmp/ultralytics
 
+# PyAV reads the videos OpenCV cannot, such as some recorders' AVI exports.
 # The headless OpenCV replaces the one Ultralytics installs, which needs a desktop's libraries.
 RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu \
-    && pip install --no-cache-dir "ultralytics>=8.3,<9" \
+    && pip install --no-cache-dir "ultralytics>=8.3,<9" "av>=12" \
     && pip uninstall -y opencv-python \
     && pip install --no-cache-dir --force-reinstall --no-deps opencv-python-headless
 

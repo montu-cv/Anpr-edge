@@ -24,7 +24,7 @@ Stop it with Ctrl+C. Use `DEMO_PORT=8080 docker compose up demo` if port 8000 is
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu  # or the CUDA build
-pip install "ultralytics>=8.3,<9"
+pip install "ultralytics>=8.3,<9" "av>=12"   # av: PyAV, for videos OpenCV cannot read
 export PYTHONPATH=src
 python -m anpr.video.ui              # --port 8080 to change the port
 ```
@@ -37,9 +37,10 @@ starts, the page shows where the models run, for example "GPU: Tesla T4, FP16" o
 
 1. **Add files.** Click *Videos or photos* and pick one or more files. You can add more
    files before you press Start:
-   - up to **4 videos**, each treated as its own camera, of **any length and format**:
-     whatever FFmpeg (inside OpenCV) can decode, such as `.mp4 .avi .mkv .mov .ts .flv`,
-     in upper or lower case;
+   - up to **4 videos**, each treated as its own camera, of **any length and format**
+     that FFmpeg can decode, such as `.mp4 .avi .mkv .mov .ts .flv`, in upper or lower
+     case. OpenCV reads the video; if it cannot open it, or decodes no frame in the first
+     30 seconds (some recorders' AVI exports), PyAV, with its own FFmpeg, reads it instead;
    - up to **100 photos** (`.jpg .jpeg .png .bmp .webp .tif`);
    - videos and photos can be mixed;
    - the only size limit is free disk space: 1 GB is always kept free.
@@ -136,7 +137,7 @@ docker compose run --rm -v "$PWD/my_files:/in:ro" -v "$PWD/out:/out" demo \
 | `no configuration file provided` from Docker | Run the command from the repository root, where `docker-compose.yml` is |
 | The page has no photo option, or says "Agreement" in place of "Score" | The image is older than the photo support: rebuild with `docker compose up --build demo` |
 | "The server did not answer. Is it still running?" | The server stopped: look at the terminal where you started it, then start it again |
-| A *Needs review* row, "cannot open: an incomplete file or a format that cannot be read" | The file is cut short (often an interrupted download), or its codec is unknown to FFmpeg: check that it plays in a video player, download it again, or convert it, e.g. `ffmpeg -i in.dav -c:v libx264 out.mp4` |
+| A *Needs review* row, "cannot open: an incomplete file or a format that cannot be read" | The file is cut short (often an interrupted download), or neither OpenCV nor PyAV can decode it: check that it plays in a video player, download it again, or convert it, e.g. `ffmpeg -i in.dav -c:v libx264 out.mp4` |
 | "not enough disk space for …" | Free some space, or use the command line, which reads the file where it is |
 | Port 8000 already in use | `DEMO_PORT=8080 docker compose up demo`, or `python -m anpr.video.ui --port 8080` |
 | Very slow on a CPU | Choose *Every 5th* frame, or use a machine with an NVIDIA GPU |

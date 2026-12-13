@@ -193,7 +193,7 @@ NVIDIA machine install the CUDA build instead), then run from the repository roo
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-pip install "ultralytics>=8.3,<9"
+pip install "ultralytics>=8.3,<9" "av>=12"   # av: PyAV, for videos OpenCV cannot read
 export PYTHONPATH=src
 python -m anpr.video.ui          # then open http://127.0.0.1:8000
 ```
