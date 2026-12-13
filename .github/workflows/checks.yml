@@ -20,7 +20,7 @@ jobs:
       - name: Install
         run: |
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          pip install ultralytics av onnx onnxruntime onnxscript pyyaml pytest ruff black pylint
+          pip install ultralytics av huggingface_hub onnx onnxruntime onnxscript pyyaml pytest ruff black pylint
       - run: pytest -q
       - run: ruff check src tests tools
       - run: black --check src tests tools
