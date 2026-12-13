@@ -184,6 +184,17 @@ docker compose up demo           # the same in a web page: http://127.0.0.1:8000
 python -m anpr.video --input samples/known_plates.mp4 --out out/sample   # try it now
 ```
 
+Without Docker, install the libraries first (CPU build of PyTorch shown; on an
+NVIDIA machine install the CUDA build instead), then run from the repository root:
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+pip install "ultralytics>=8.3,<9"
+export PYTHONPATH=src
+python -m anpr.video.ui          # then open http://127.0.0.1:8000
+```
+
 The command writes `events.csv`, one picture per event and an annotated video
 per camera. The page takes up to four videos and a watchlist, and shows the live
 pictures, the frame rate and the events, with a CSV download. The container runs
