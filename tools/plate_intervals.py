@@ -46,7 +46,7 @@ def show(name: str, results: Sequence[tuple[str, bool]]) -> None:
 
 def main() -> int:
     """Print the intervals quoted in the report."""
-    with (RUNS / "run3" / "eval" / "reads.tsv").open(encoding="utf-8") as handle:
+    with (RUNS / "run4" / "eval" / "reads.tsv").open(encoding="utf-8") as handle:
         rows = [r for r in csv.DictReader(handle, delimiter="\t") if r["set"] == "indian_real"]
     rows = [r for r in rows if r["truth"]]
     show("photos, plate given", [(r["truth"], r["oracle"] == r["truth"]) for r in rows])

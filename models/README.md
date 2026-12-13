@@ -1,4 +1,4 @@
-# Trained models (run 3, the submitted model)
+# Trained models (run 4, the submitted model)
 
 | File | What | Input → output |
 |---|---|---|
@@ -8,11 +8,14 @@
 | `reader.onnx` | the same, ONNX, dynamic batch, for TensorRT | `image` N×1×32×256 → `logits` N×64×37 |
 | `vehicle_detector.pt` | **Experiment, not used by the pipeline.** YOLOv8n fine-tuned on IITM-HeTra: car, two-wheeler, three-wheeler, bus. It fails on cameras other than the one it learned from ([report, §6.5](../docs/report.md#65-vehicle-detector-on-indian-cctv)); the pipeline uses the COCO `yolov8n.pt`, which Ultralytics downloads | 640 px frame → boxes |
 
-Test results are in [`docs/results.md`](../docs/results.md). Training logs and
-metric files are in [`runs/run3/`](../runs/run3).
+The plate detector is run 3's; the reader is run 4's, run 3's reader retrained on
+crops cut with misplaced corners (report, §6.2). Test results are in
+[`docs/results.md`](../docs/results.md). Training logs and metric files are in
+[`runs/run3/`](../runs/run3) and [`runs/run4/`](../runs/run4).
 
 How they were trained: [`docs/report.md`](../docs/report.md) §5, using
-`notebooks/train_kaggle.ipynb` on a Tesla T4.
+`notebooks/train_kaggle.ipynb` and, for the reader, `notebooks/reader_kaggle.ipynb`,
+on a Tesla T4.
 
 Training data: CCPD, synthetic and pasted Indian plates, the Kaggle and
 Roboflow sets listed in the main README, and IITM-HeTra for the vehicle model.

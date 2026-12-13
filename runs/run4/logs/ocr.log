@@ -1,0 +1,99 @@
+ccpd_train: 14247 crops ready in 7s
+synth_train: 40000 crops ready in 19s
+indian_real_train: 2477 crops ready in 2s
+ccpd_train: 1 cut(s) with misplaced corners added
+synth_train: 1 cut(s) with misplaced corners added
+indian_real_train: 1 cut(s) with misplaced corners added
+ccpd_val: 1000 crops ready in 0s
+synth_val: 3000 crops ready in 1s
+indian_real_val: 341 crops ready in 0s
+ccpd_test: 1800 crops ready in 1s
+indian_real_test: 320 crops ready in 0s
+dcl_eval: 25 crops ready in 0s
+model: 1.66 M parameters, device cuda
+/tmp/code/src/anpr/train/ocr.py:266: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  schedule.step()
+{'epoch': 1, 'seconds': 57.3, 'lr': '2.09e-04', 'train_loss': 4.7922, 'ccpd_val_exact': 0.0, 'synth_val_exact': 0.0, 'indian_real_val_exact': 0.0}
+{'epoch': 2, 'seconds': 53.9, 'lr': '5.60e-04', 'train_loss': 2.3228, 'ccpd_val_exact': 0.866, 'synth_val_exact': 0.743, 'indian_real_val_exact': 0.4839}
+{'epoch': 3, 'seconds': 53.4, 'lr': '1.04e-03', 'train_loss': 0.2517, 'ccpd_val_exact': 0.892, 'synth_val_exact': 0.8573, 'indian_real_val_exact': 0.5836}
+{'epoch': 4, 'seconds': 53.8, 'lr': '1.52e-03', 'train_loss': 0.1527, 'ccpd_val_exact': 0.915, 'synth_val_exact': 0.9187, 'indian_real_val_exact': 0.6012}
+{'epoch': 5, 'seconds': 53.6, 'lr': '1.87e-03', 'train_loss': 0.1197, 'ccpd_val_exact': 0.931, 'synth_val_exact': 0.9263, 'indian_real_val_exact': 0.6276}
+{'epoch': 6, 'seconds': 53.7, 'lr': '2.00e-03', 'train_loss': 0.0986, 'ccpd_val_exact': 0.987, 'synth_val_exact': 0.9277, 'indian_real_val_exact': 0.6334}
+{'epoch': 7, 'seconds': 53.7, 'lr': '2.00e-03', 'train_loss': 0.0832, 'ccpd_val_exact': 0.994, 'synth_val_exact': 0.938, 'indian_real_val_exact': 0.6686}
+{'epoch': 8, 'seconds': 53.7, 'lr': '1.98e-03', 'train_loss': 0.074, 'ccpd_val_exact': 0.994, 'synth_val_exact': 0.9453, 'indian_real_val_exact': 0.5718}
+{'epoch': 9, 'seconds': 53.6, 'lr': '1.96e-03', 'train_loss': 0.0686, 'ccpd_val_exact': 0.991, 'synth_val_exact': 0.946, 'indian_real_val_exact': 0.6422}
+{'epoch': 10, 'seconds': 53.4, 'lr': '1.93e-03', 'train_loss': 0.0645, 'ccpd_val_exact': 0.992, 'synth_val_exact': 0.9477, 'indian_real_val_exact': 0.6364}
+{'epoch': 11, 'seconds': 53.4, 'lr': '1.90e-03', 'train_loss': 0.0596, 'ccpd_val_exact': 0.996, 'synth_val_exact': 0.9447, 'indian_real_val_exact': 0.6334}
+{'epoch': 12, 'seconds': 53.4, 'lr': '1.85e-03', 'train_loss': 0.0558, 'ccpd_val_exact': 0.994, 'synth_val_exact': 0.9457, 'indian_real_val_exact': 0.6188}
+{'epoch': 13, 'seconds': 53.4, 'lr': '1.80e-03', 'train_loss': 0.0538, 'ccpd_val_exact': 0.994, 'synth_val_exact': 0.9493, 'indian_real_val_exact': 0.6452}
+{'epoch': 14, 'seconds': 53.4, 'lr': '1.74e-03', 'train_loss': 0.0507, 'ccpd_val_exact': 0.994, 'synth_val_exact': 0.9547, 'indian_real_val_exact': 0.61}
+{'epoch': 15, 'seconds': 53.4, 'lr': '1.67e-03', 'train_loss': 0.0482, 'ccpd_val_exact': 0.991, 'synth_val_exact': 0.954, 'indian_real_val_exact': 0.6334}
+{'epoch': 16, 'seconds': 53.4, 'lr': '1.60e-03', 'train_loss': 0.0452, 'ccpd_val_exact': 0.997, 'synth_val_exact': 0.9547, 'indian_real_val_exact': 0.6158}
+{'epoch': 17, 'seconds': 53.4, 'lr': '1.53e-03', 'train_loss': 0.0427, 'ccpd_val_exact': 0.995, 'synth_val_exact': 0.956, 'indian_real_val_exact': 0.6276}
+{'epoch': 18, 'seconds': 53.3, 'lr': '1.45e-03', 'train_loss': 0.0406, 'ccpd_val_exact': 0.995, 'synth_val_exact': 0.9583, 'indian_real_val_exact': 0.6364}
+{'epoch': 19, 'seconds': 53.3, 'lr': '1.36e-03', 'train_loss': 0.0386, 'ccpd_val_exact': 0.996, 'synth_val_exact': 0.9573, 'indian_real_val_exact': 0.5953}
+{'epoch': 20, 'seconds': 53.3, 'lr': '1.27e-03', 'train_loss': 0.0364, 'ccpd_val_exact': 0.994, 'synth_val_exact': 0.9563, 'indian_real_val_exact': 0.6334}
+{'epoch': 21, 'seconds': 53.3, 'lr': '1.18e-03', 'train_loss': 0.0345, 'ccpd_val_exact': 0.997, 'synth_val_exact': 0.9607, 'indian_real_val_exact': 0.6246}
+{'epoch': 22, 'seconds': 53.3, 'lr': '1.09e-03', 'train_loss': 0.0333, 'ccpd_val_exact': 0.997, 'synth_val_exact': 0.9593, 'indian_real_val_exact': 0.6657}
+{'epoch': 23, 'seconds': 53.3, 'lr': '1.00e-03', 'train_loss': 0.0307, 'ccpd_val_exact': 0.995, 'synth_val_exact': 0.9587, 'indian_real_val_exact': 0.6334}
+{'epoch': 24, 'seconds': 53.3, 'lr': '9.08e-04', 'train_loss': 0.029, 'ccpd_val_exact': 0.997, 'synth_val_exact': 0.9587, 'indian_real_val_exact': 0.6452}
+{'epoch': 25, 'seconds': 53.3, 'lr': '8.16e-04', 'train_loss': 0.0272, 'ccpd_val_exact': 0.998, 'synth_val_exact': 0.9627, 'indian_real_val_exact': 0.6334}
+{'epoch': 26, 'seconds': 53.3, 'lr': '7.26e-04', 'train_loss': 0.0259, 'ccpd_val_exact': 0.998, 'synth_val_exact': 0.9617, 'indian_real_val_exact': 0.6217}
+{'epoch': 27, 'seconds': 53.3, 'lr': '6.39e-04', 'train_loss': 0.0243, 'ccpd_val_exact': 0.998, 'synth_val_exact': 0.962, 'indian_real_val_exact': 0.6246}
+{'epoch': 28, 'seconds': 53.3, 'lr': '5.54e-04', 'train_loss': 0.0227, 'ccpd_val_exact': 0.999, 'synth_val_exact': 0.9647, 'indian_real_val_exact': 0.6657}
+{'epoch': 29, 'seconds': 53.3, 'lr': '4.73e-04', 'train_loss': 0.0214, 'ccpd_val_exact': 0.997, 'synth_val_exact': 0.9663, 'indian_real_val_exact': 0.6334}
+{'epoch': 30, 'seconds': 53.3, 'lr': '3.97e-04', 'train_loss': 0.0199, 'ccpd_val_exact': 0.997, 'synth_val_exact': 0.9597, 'indian_real_val_exact': 0.6422}
+{'epoch': 31, 'seconds': 53.3, 'lr': '3.26e-04', 'train_loss': 0.0193, 'ccpd_val_exact': 0.997, 'synth_val_exact': 0.961, 'indian_real_val_exact': 0.654}
+{'epoch': 32, 'seconds': 53.3, 'lr': '2.61e-04', 'train_loss': 0.0183, 'ccpd_val_exact': 0.999, 'synth_val_exact': 0.9637, 'indian_real_val_exact': 0.6452}
+{'epoch': 33, 'seconds': 53.2, 'lr': '2.02e-04', 'train_loss': 0.0178, 'ccpd_val_exact': 0.997, 'synth_val_exact': 0.9657, 'indian_real_val_exact': 0.6452}
+{'epoch': 34, 'seconds': 53.3, 'lr': '1.50e-04', 'train_loss': 0.017, 'ccpd_val_exact': 0.998, 'synth_val_exact': 0.964, 'indian_real_val_exact': 0.6716}
+{'epoch': 35, 'seconds': 53.3, 'lr': '1.05e-04', 'train_loss': 0.0161, 'ccpd_val_exact': 0.997, 'synth_val_exact': 0.964, 'indian_real_val_exact': 0.6481}
+{'epoch': 36, 'seconds': 53.3, 'lr': '6.75e-05', 'train_loss': 0.0157, 'ccpd_val_exact': 0.997, 'synth_val_exact': 0.9643, 'indian_real_val_exact': 0.651}
+{'epoch': 37, 'seconds': 53.2, 'lr': '3.81e-05', 'train_loss': 0.0151, 'ccpd_val_exact': 0.998, 'synth_val_exact': 0.9657, 'indian_real_val_exact': 0.651}
+{'epoch': 38, 'seconds': 53.2, 'lr': '1.70e-05', 'train_loss': 0.0149, 'ccpd_val_exact': 0.998, 'synth_val_exact': 0.9657, 'indian_real_val_exact': 0.6569}
+{'epoch': 39, 'seconds': 53.2, 'lr': '4.26e-06', 'train_loss': 0.0147, 'ccpd_val_exact': 0.998, 'synth_val_exact': 0.9657, 'indian_real_val_exact': 0.6598}
+{'epoch': 40, 'seconds': 53.2, 'lr': '8.01e-09', 'train_loss': 0.015, 'ccpd_val_exact': 0.998, 'synth_val_exact': 0.9657, 'indian_real_val_exact': 0.6569}
+{
+  "best_epoch": 34,
+  "parameters": 1661701,
+  "final": {
+    "ccpd_val": {
+      "count": 1000,
+      "exact_match": 0.998
+    },
+    "synth_val": {
+      "count": 3000,
+      "exact_match": 0.964
+    },
+    "indian_real_val": {
+      "count": 341,
+      "exact_match": 0.6715542521994134
+    },
+    "ccpd_test": {
+      "count": 1800,
+      "exact_match": 0.7261111111111112
+    },
+    "indian_real_test": {
+      "count": 320,
+      "exact_match": 0.765625
+    },
+    "dcl_eval": {
+      "count": 25,
+      "exact_match": 0.48
+    }
+  },
+  "train_crops": {
+    "ccpd_train": 28494,
+    "synth_train": 80000,
+    "indian_real_train": 4954
+  },
+  "train_repeats": {
+    "ccpd_train": 1,
+    "synth_train": 1,
+    "indian_real_train": 8
+  },
+  "corner_jitter": 0.25,
+  "jitter_copies": 1
+}
+/tmp/code/src/anpr/train/ocr.py:334: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(model, dummy, str(path), dynamo=False, **options)

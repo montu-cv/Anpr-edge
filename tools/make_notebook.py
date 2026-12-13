@@ -385,20 +385,16 @@ the run-3 plate detector, for the report.
     ),
     (
         "code",
-        HEAD
-        + FINDERS
-        + INPUTS
-        + """MODELS = Path('/tmp/models')
+        HEAD + FINDERS + INPUTS + """MODELS = Path('/tmp/models')
 print('anpr_models <-', copy_tree(find_input('anpr_models'), MODELS), 'files', flush=True)
-"""
-        + STAGE,
+""" + STAGE,
     ),
     (
         "code",
         """R = WORK / 'results'
 stage('gpu', 'nvidia-smi', must=True)
-stage('install', f'{PY} -m pip install -q ultralytics onnx onnxslim onnxscript huggingface_hub',
-      must=True)
+stage('install', f'{PY} -m pip install -q ultralytics onnx onnxslim onnxscript onnxruntime '
+      'huggingface_hub', must=True)
 stage('tests', f'cd {CODE} && {PY} tools/run_tests.py')
 """
         + LINT

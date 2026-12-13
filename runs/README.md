@@ -18,7 +18,9 @@ derivatives. Its aggregate scores remain.
 |---|---|---|
 | `run1` | CCPD, synthetic and pasted Indian plates | the reader's TensorRT build failed (old API) |
 | `run2` | real Indian photos and plate crops | |
-| `run3` | 3,844 extra real Indian scenes for the plate detector; vehicle fine-tune | **submitted model** (`models/`). The vehicle *test* score crashed after training: fixed, and scored again by `notebooks/check_kaggle.ipynb`. `ours_vs_paddle.md` was recomputed from the reads with the current `anpr.eval.compare`, which adds the fallback table |
+| `run3` | 3,844 extra real Indian scenes for the plate detector; vehicle fine-tune | the submitted **plate detector**. The vehicle *test* score crashed after training: fixed, and scored again by `notebooks/check_kaggle.ipynb`. `ours_vs_paddle.md` was recomputed from the reads with the current `anpr.eval.compare`, which adds the fallback table |
+
+| `run4` | the reader only, retrained with copies of every crop cut with misplaced corners (`notebooks/reader_kaggle.ipynb`) | the submitted **reader**. Same detector as run 3. `corner_test.json` holds the validation decision; `eval_run3_reader/` scores run 3's reader in the same run, as a check; `eval_paddle/` is run 3's (PaddleOCR does not depend on our reader) |
 
 `run3_check` is the short check run on the final code: unit tests, ruff, black
 and pylint, and the vehicle test score of run 3's weights (`run3/vehicles/summary.json`).
@@ -33,7 +35,7 @@ The tables in `docs/results.md` are rebuilt from these folders:
 
 ```bash
 python3 tools/results_tables.py --run run1=runs/run1 --run run2=runs/run2 \
-    --run run3=runs/run3 --out docs/results.md
+    --run run3=runs/run3 --run run4=runs/run4 --out docs/results.md
 ```
 
 Compare our reader with PaddleOCR and the fallback rule:

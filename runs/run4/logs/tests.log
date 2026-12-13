@@ -1,0 +1,12 @@
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+wrote 13 fixture files to /tmp/tmpwh952zjc/data
+12 images, 12 plates, 1 unreadable, 1 anomalies -> /tmp/tmpwh952zjc/out/eda.html
+12 images, 12 plates, 1 unreadable, 1 anomalies -> /tmp/tmpwh952zjc/out/eda.html
+5 images, 5 plates, 0 unreadable, 0 anomalies -> /tmp/tmpwh952zjc/out/eda.html
+error: /tmp/tmpwh952zjc/missing is not a folder
+wrote 7 fixture files to /tmp/tmp0x9qqbsk/data
+7 images, 7 plates, 1 unreadable, 1 anomalies -> /tmp/tmp0x9qqbsk/eda.html
+error: missing split file /tmp/tmp0x9qqbsk/nowhere/train.txt
+119 passed, 0 skipped, 0 failed

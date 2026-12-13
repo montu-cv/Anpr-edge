@@ -1,0 +1,47 @@
+{
+  "jitter": 0.25,
+  "scores": {
+    "current": {
+      "ccpd_val": {
+        "clean": 0.995,
+        "misplaced": 0.973
+      },
+      "synth_val": {
+        "clean": 0.9683333333333334,
+        "misplaced": 0.9036666666666666
+      },
+      "indian_real_val": {
+        "clean": 0.6686217008797654,
+        "misplaced": 0.6392961876832844
+      }
+    },
+    "new": {
+      "ccpd_val": {
+        "clean": 0.998,
+        "misplaced": 0.997
+      },
+      "synth_val": {
+        "clean": 0.964,
+        "misplaced": 0.944
+      },
+      "indian_real_val": {
+        "clean": 0.6715542521994134,
+        "misplaced": 0.6715542521994134
+      }
+    }
+  },
+  "means": {
+    "current": {
+      "clean": 0.8773183447376995,
+      "misplaced": 0.8386542847833169
+    },
+    "new": {
+      "clean": 0.8778514173998045,
+      "misplaced": 0.8708514173998045
+    }
+  },
+  "replace": true,
+  "why": "misplaced +3.2 points, clean +0.1 points",
+  "rule": "replace if misplaced is higher and clean loses at most 0.005"
+}
+REPLACE: misplaced +3.2 points, clean +0.1 points

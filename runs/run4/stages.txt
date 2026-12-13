@@ -1,0 +1,14 @@
+gpu: ok
+install: ok
+tests: ok
+lint: FAILED
+dcl: ok
+dcl_crops: ok
+plate_swap: ok
+indian_real: ok
+synth_train: ok
+synth_val: ok
+ocr: ok
+corner_test: ok
+evaluate_current: ok
+evaluate_new: ok

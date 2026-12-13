@@ -12,14 +12,19 @@ voting. Bosch Global Software Technologies applied CV assignment.
 - **Running it on an Orin:** [docs/orin.md](docs/orin.md) plus `tools/orin_bench.sh`.
 - **EDA reports:** `reports/eda-ccpd.html`, `reports/eda-indian.html` (open in a browser).
 
-## Results (run 3, the submitted model)
+## Results (run 4, the submitted model)
 
 | Test set | Plates found | Read exactly, plate given | End to end (95% CI) |
 |---|---|---|---|
-| Real Indian photos, held out (`indian_real`, 154 plates with text) | 98.1% | 74.0% (81.8% with the PaddleOCR fallback) | 64.9% [55, 75] (72.7% with the fallback) |
-| Real Indian photos, never-seen source (DCL, 25 plates with text) | 76.9% | 40.0% | 24.0% [12, 43] |
-| CCPD (real photos, 1,200 plates) | 96.9% | 72.3% | 67.6% [65, 70] |
-| Indian plates pasted on real photos (686 one-row, 472 two-row) | 99.8% | 100.0% | 96.3% [95, 97] |
+| Real Indian photos, held out (`indian_real`, 154 plates with text) | 98.1% | 81.2% (84.4% with the PaddleOCR fallback) | 68.2% [59, 77] (74.7% with the fallback) |
+| Real Indian photos, never-seen source (DCL, 25 plates with text) | 76.9% | 48.0% | 36.0% [20, 55] |
+| CCPD (real photos, 1,200 plates) | 96.9% | 71.9% | 69.9% [67, 72] |
+| Indian plates pasted on real photos (686 one-row, 472 two-row) | 99.8% | 99.9% | 98.9% [98, 99] |
+
+Run 4 is run 3's plate detector with the reader retrained on crops cut with
+misplaced corners, run 3's largest error. Chosen on validation data by a rule set
+before the run, it fixed 32 of the 43 end-to-end misses on the pasted plates
+([report, §6.2](docs/report.md#62-headline-run-4-the-submitted-model)).
 
 **Vehicles use the general COCO YOLOv8n.** We also fine-tuned one on Indian CCTV
 (IITM-HeTra). It reaches mean AP50 0.967 on test frames from the camera it
@@ -39,7 +44,8 @@ also decode the video ([report, §7.4](docs/report.md#74-how-many-cameras-tesla-
 **On video,** voting over a vehicle's frames reads 74.0% [65, 84] of 154 clips
 right, against 54.1% of single frames. Of the 94 plates the engine accepts by
 itself, 97.9% [94, 100] are right; the rest go to review. These clips are made from
-held-out photos with simulated motion ([report, §6.6](docs/report.md#66-video)).
+held-out photos with simulated motion, read by run 3's reader
+([report, §6.6](docs/report.md#66-video)).
 Both real-photo sets are small, and `indian_real` shows 93 different plates; its
 intervals allow for the repeats.
 
@@ -87,11 +93,11 @@ the [report, §6.4](docs/report.md#64-failure-analysis).
 
 | Failure cluster | Evidence | Proposed fix |
 |---|---|---|
-| Detector corner errors | all 43 end-to-end misses on pasted plates read correctly from the labelled corners | train the reader with 20–30% corner jitter; pad the crop |
+| Detector corner errors | run 3: all 43 end-to-end misses on pasted plates read correctly from the labelled corners | **done in run 4:** reader trained on misplaced corners, 32 of 43 fixed; next, pad the crop |
 | Blur | CCPD blur subset 40.5% end to end, weather subset 98.0% | stronger blur augmentation; shorter exposure and IR flash at the gantry |
 | Real two-row plates | 0 of 3 read on `indian_real`; DCL 9.1% against 35.7% for one-row | label real two-row plates; uneven rows in the generator |
-| Lookalikes (`B→8`, `D→0`) | the commonest single-character swaps | format correction (64.9% → 68.2% on `indian_real`) |
-| Real Indian fonts, dirt and glare | 74% read on `indian_real`, 100% on pasted plates (plate given) | more real labelled crops; the PaddleOCR fallback |
+| Lookalikes (`B→8`, `D→0`) | the commonest single-character swaps | format correction (68.2% → 70.8% on `indian_real`) |
+| Real Indian fonts, dirt and glare | 81% read on `indian_real`, 99.9% on pasted plates (plate given) | more real labelled crops; the PaddleOCR fallback |
 
 | Vehicle detector on new cameras | 29 of the 33 vehicles it reported in two street videos were labelled "bus", including whole buildings | not used; needs labels from several sites and whole cameras held out |
 | Street-level video | no plate accepted: small, side-on or hidden plates | a gantry view; labelled video from the target site |

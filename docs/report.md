@@ -9,7 +9,8 @@ All numbers here come from files in the repository or from the training runs'
 not on an Orin; [orin.md](orin.md) gives the one-command measurement for the
 real board.
 
-**Summary (run 3, the submitted model).**
+**Summary (run 4, the submitted model: run 3's plate detector with a reader
+retrained on misplaced corners).**
 
 - **Pipeline:** COCO YOLOv8n for vehicles; YOLOv8n-pose for plates (4 corners plus
   a one-row/two-row class); a perspective crop from the full-resolution frame; our
@@ -17,22 +18,26 @@ real board.
   PaddleOCR fallback for reads that fit no Indian format.
 - **Held-out real Indian photos (`indian_real`, 154 plates with text):**
   - 98.1% of plates found;
-  - 74.0% read exactly when the plate is given, 64.9% end to end;
-  - with the fallback, 81.8% and 72.7%.
+  - 81.2% read exactly when the plate is given, 68.2% end to end;
+  - with the fallback, 84.4% and 74.7%.
 - **Real Indian photos from a source never trained on (DCL, 25 plates with text):**
-  76.9% of plates found, 40% read when given. This is the hardest and smallest set,
+  76.9% of plates found, 48% read when given, 36% end to end. This is the hardest and smallest set,
   so the intervals are wide.
-- **CCPD:** 96.9% of plates found, 72.3% read, 67.6% end to end.
+- **CCPD:** 96.9% of plates found, 71.9% read, 69.9% end to end.
 - **Vehicles:** our fine-tuned detector reaches mean AP50 0.967 on test frames from
   the camera it learned from (COCO YOLOv8n: 0.290), but failed on two street
   videos from other cities. It is **not** used; the pipeline keeps the COCO model
   (§6.5, §6.6).
 - **Video:** voting over a vehicle's frames reads 74.0% of clips right, against
   54.1% of single frames, and 97.9% of the plates the engine accepts by itself are
-  right (simulated motion, §6.6). On a T4 the whole pipeline runs 10 cameras of
+  right (simulated motion, run 3's reader, §6.6). On a T4 the whole pipeline runs 10 cameras of
   1080p at 25 fps from decoded frames; 8 is the number to plan with (§7.4).
-- **Indian plates pasted on real photos:** 100% read when the plate is given,
-  including all 472 two-row plates.
+- **Indian plates pasted on real photos:** 99.9% read when the plate is given,
+  98.9% end to end (one-row and two-row).
+- **Run 4 fixed the largest error of run 3.** Every end-to-end miss on the pasted
+  plates had been caused by misplaced detector corners. Training the reader on
+  crops cut with misplaced corners fixed 32 of those 43 misses and broke 2 reads
+  (§6.2). The new reader was chosen on validation data by a rule set before the run.
 - **Speed, on a T4 with TensorRT FP16:**
   - plate detector 2.9 ms;
   - reader 0.39 ms per plate, 15,845 plates/s at batch 8;
@@ -41,9 +46,8 @@ real board.
   No Orin was available. `tools/orin_bench.sh` measures the board in one command.
 - **Largest remaining errors:**
   - reading real Indian photos (domain gap);
-  - detector corner errors: every whole-pipeline miss on the pasted plates is read
-    correctly from the labelled corners;
-  - blur.
+  - blur;
+  - real two-row plates (few to learn from, and 0 of 3 read in the held-out photos).
 
 
 ## 1. The problem and the constraints
@@ -288,14 +292,14 @@ with its labelled corners, separating reading errors from detection errors.
 Every accuracy comes with a 95% Wilson interval, which matters for the two
 small real Indian sets. All tables: [results.md](results.md).
 
-### 6.2 Headline (run 3, the submitted model)
+### 6.2 Headline (run 4, the submitted model)
 
 | Test set | Plate recall | End to end | Reader only | CER | One-row / two-row end to end |
 |---|---|---|---|---|---|
-| ccpd | 96.9% (AP50 0.984) | 67.6% [65, 70] | 72.3% | 0.102 | one-row only |
-| indian_semi | 99.8% (AP50 0.989) | 96.3% [95, 97] | 100.0% | 0.000 | 95.8% / 97.0% |
-| indian_real | 98.1% (AP50 0.979) | 64.9% [55, 75] | 74.0% [65, 82] | 0.053 | 66.2% / 0 of 3 |
-| dcl | 76.9% (AP50 0.813) | 24.0% [12, 43] | 40.0% | 0.216 | 35.7% / 9.1% |
+| ccpd | 96.9% (AP50 0.984) | 69.9% [67, 72] | 71.9% | 0.099 | one-row only |
+| indian_semi | 99.8% (AP50 0.989) | 98.9% [98, 99] | 99.9% | 0.000 | 99.1% / 98.5% |
+| indian_real | 98.1% (AP50 0.979) | 68.2% [59, 77] | 81.2% [74, 88] | 0.035 | 69.5% / 0 of 3 |
+| dcl | 76.9% (AP50 0.813) | 36.0% [20, 55] | 48.0% | 0.147 | 50.0% / 18.2% |
 
 **The `indian_real` photos repeat cars.** The 154 plates with text are 93
 different ones; one car appears 17 times. Photos of one car are not independent,
@@ -306,16 +310,17 @@ one label is also wrong: the dataset says `MH04BM4154` on three photos, and the
 plate shown is `MH04HM4154`. Labels were left as published, so a correct read of
 that plate counts as an error.
 
-Three runs, each adding data:
+Four runs, each changing one thing:
 
-| | Run 1 | Run 2 | Run 3 |
-|---|---|---|---|
-| Added | CCPD, synthetic and pasted Indian plates | real Indian photos and crops | 3,844 extra real Indian scenes (detector); vehicle fine-tune |
-| DCL plates found | 44% | 67% | **77%** |
-| DCL box AP50-95 | 0.449 | 0.219 | **0.600** |
-| DCL read, plate given | 12% | **40%** | **40%** |
-| `indian_real` found / end to end | (not yet held out) | 96.9% / 63.6% | **98.1% / 64.9%** |
-| CCPD end to end | **70.9%** | 69.4% | 67.6% |
+| | Run 1 | Run 2 | Run 3 | Run 4 |
+|---|---|---|---|---|
+| Changed | CCPD, synthetic and pasted Indian plates | real Indian photos and crops | 3,844 extra real Indian scenes (detector); vehicle fine-tune | reader only: trained on misplaced corners |
+| DCL plates found | 44% | 67% | **77%** | **77%** (same detector) |
+| DCL box AP50-95 | 0.449 | 0.219 | **0.600** | **0.600** |
+| DCL read, plate given | 12% | 40% | 40% | **48%** |
+| `indian_real` found / end to end | (not yet held out) | 96.9% / 63.6% | 98.1% / 64.9% | **98.1% / 68.2%** |
+| Pasted Indian plates, end to end | | | 96.3% | **98.9%** |
+| CCPD end to end | **70.9%** | 69.4% | 67.6% | 69.9% |
 
 **What run 2 changed (real Indian training data).** Run 1 had no real Indian
 plate in training. Adding 1,254 real photos (detector) and 2,477 real crops
@@ -325,8 +330,8 @@ stayed within their intervals. In run 1 the reader returned an *empty*
 string for most DCL plates: it was silent on what it had never seen, which is
 the safer way to fail.
 
-**Off by one.** On `indian_real`, 74.0% of plates are read exactly and a
-further 14.3% are one edit away; on `ccpd`, 72.3% and 11.9%. One-edit errors
+**Off by one.** On `indian_real`, 81.2% of plates are read exactly and a
+further 11.7% are one edit away; on `ccpd`, 71.9% and 11.8%. One-edit errors
 are what format correction and track voting are for (§6.4).
 
 **What run 3 changed (more real Indian scenes for the detector).** The extra
@@ -341,6 +346,31 @@ CCPD end to end slipped 1.8 points. The intervals overlap, but the direction
 is consistent: CCPD is a smaller share of the detector's training now. Sites
 that look like CCPD would want CCPD-like data kept in.
 
+**What run 4 changed (the reader, trained on misplaced corners).** Run 3's
+largest error was not reading but cropping: all 43 end-to-end misses on the
+pasted plates were read correctly from the labelled corners (§6.4). Run 4 keeps
+run 3's detector and data and retrains only the reader, with one extra copy of
+every training crop cut again with corners off by up to 25% of the plate height
+(`anpr.train.ocr --corner-jitter 0.25`). The cut happens before two-row plates
+are unfolded, as a misplaced detector corner would.
+
+- **Chosen on validation data, by a rule set before the run**
+  (`anpr.train.corner_test`): replace the reader only if it reads more
+  validation crops with misplaced corners right, and loses at most half a point
+  on clean ones. Result: +3.2 points on misplaced corners (83.9% → 87.1%),
+  +0.1 on clean (`runs/run4/corner_test.json`). One validation set did drop:
+  synthetic plates, 96.8% → 96.4%.
+- **On the test sets, plate by plate against run 3's reader** (same detector,
+  same run): on the pasted plates it fixed 32 reads and broke 2 (exact McNemar
+  test, p < 0.001); on CCPD it fixed 83 and broke 55 (p = 0.02); on `indian_real`
+  it fixed 9 and broke 4, too few to be sure. Run 3's reader, scored again in this
+  run, gave exactly its earlier numbers, so the two runs are comparable.
+- **Unexpected:** on `indian_real` the reader also reads more plates with the
+  *correct* corners (74.0% → 81.2%). Real photos' box labels are loose, so their
+  crops behave like misplaced corners.
+- **Not changed:** speed (the same network) and the video results of §6.6, which
+  were measured with run 3's reader.
+
 **Box AP50-95 on DCL fell, then recovered** (0.449 → 0.219 → 0.600) while
 recall rose in both steps. Run 2 learned box extents from the real Indian
 labels, which are drawn loosely; DCL's boxes are tight. The extra photos in
@@ -354,30 +384,31 @@ Same crops, same test sets (`anpr.eval.compare`, `ours_vs_paddle.md`):
 
 | Reader only, correct corners | ccpd | indian_semi | indian_real | dcl |
 |---|---|---|---|---|
-| Ours | **72.3%** | **100.0%** | 74.0% | 40.0% |
+| Ours | **71.9%** | **99.9%** | **81.2%** | 48.0% |
 | PaddleOCR (PP-OCR recognizer, 2-row cut into rows) | 49.2% | 97.8% | **76.0%** | **68.0%** |
 | CPU time per plate, one thread | **5.7 ms** (ours) | | | 22.2 ms (PaddleOCR) |
 
 Each wins where its training data is: ours on CCPD (trained on it) and on the
 Indian layouts it was taught; PaddleOCR, trained on millions of real text
-images, on real Indian photos. On `indian_real` they fail on *different*
-plates (16 read only by ours, 17 only by PaddleOCR), so combining them pays:
+images, on DCL. On `indian_real` our run 4 reader is now ahead, and the two fail
+on *different* plates (21 read only by ours, 13 only by PaddleOCR), so combining
+them still pays:
 
 | Reader only, `indian_real` (154 plates) | Exact match |
 |---|---|
-| Ours | 74.0% |
-| Ours + Indian format correction | 77.3% |
+| Ours | 81.2% |
+| Ours + Indian format correction | 81.2% |
 | PaddleOCR + our format correction | 84.4% |
-| **Fallback:** ours if it fits an Indian format, else PaddleOCR | 81.8% (PaddleOCR called for 10% of plates) |
+| **Fallback:** ours if it fits an Indian format, else PaddleOCR | 84.4% (PaddleOCR called for 6% of plates) |
 
-End to end with run 3's detector, the fallback reaches 72.7% and "PaddleOCR +
-format" 75.3%; ours alone reaches 64.9% (68.2% with format correction). In
-run 2 the two tied at 73.4%.
+End to end, the fallback reaches 74.7% and "PaddleOCR + format" 75.3%; ours
+alone reaches 68.2% (70.8% with format correction). With run 3's reader the
+fallback reached 72.7%, and in run 2 the two tied at 73.4%.
 
 The fallback rule was fixed in advance, not tuned on the test set. It calls
-the slower reader only for plates whose read fits no Indian format: 15 of 154
-(10%) when the plate is given, 29 (19%) end to end. The differences between the last three rows are 4–8
-plates out of 154: real but not yet sure. The deployment recommendation is
+the slower reader only for plates whose read fits no Indian format: 10 of 154
+(6%) when the plate is given, 22 (14%) end to end. The differences between the
+last rows are 1–5 plates out of 154: not yet sure. The deployment recommendation is
 the fallback: most of PaddleOCR's gain on real plates at a fraction of its cost,
 and our reader's lead on everything it was trained for.
 
@@ -388,7 +419,9 @@ Every wrong read is put in one cause class (`anpr.eval.failures`):
 **lookalike** (one confusable swap such as `B`↔`8`, `0`↔`D`),
 **substitution** (other single swaps) and **mixed**.
 
-The pictures below are from run 3 and are picked by fixed rules, not by hand:
+This analysis was made on run 3 and led to run 4: the evidence column below is
+run 3's, and the corner row gives run 4's outcome. The pictures are from run 3
+too, picked by fixed rules, not by hand:
 - whole photos with the labelled plate in green and the detector's corners in
   red, truth and read under each, wins and failures side by side;
 - the cropped failures as the reader saw them;
@@ -402,13 +435,13 @@ The pictures below are from run 3 and are picked by fixed rules, not by hand:
 
 | Cluster | Evidence (run 3) | Cause | Proposed fix |
 |---|---|---|---|
-| **Detector corner errors** | All 43 end-to-end misses on `indian_semi` are read correctly from the labelled corners. Their predicted corners are off by a median 31% (one-row) and 21% (two-row) of plate height, against 5% and 3% for plates read right. Examples: `JH34XX3265` → `JH34X3265`, `WB35X9855` → `WDY9855`. Also 83 of 389 CCPD misses | the crop follows the predicted corners, so a corner off by a fifth of the plate height cuts a character or a row; the reader's training crops move corners by at most 4% of the plate | train the reader on crops cut with predicted corners, or with jitter up to 20–30%; pad the crop; a small corner-refinement step on the crop; more weight on the keypoint loss |
+| **Detector corner errors** | All 43 end-to-end misses on `indian_semi` are read correctly from the labelled corners. Their predicted corners are off by a median 31% (one-row) and 21% (two-row) of plate height, against 5% and 3% for plates read right. Examples: `JH34XX3265` → `JH34X3265`, `WB35X9855` → `WDY9855`. Also 83 of 389 CCPD misses | the crop follows the predicted corners, so a corner off by a fifth of the plate height cuts a character or a row; the reader's training crops move corners by at most 4% of the plate | **Done in run 4:** reader trained with corners off by up to 25% of the plate height; 32 of the 43 fixed, 98.9% end to end. Next: pad the crop; a corner-refinement step; more weight on the keypoint loss |
 | **Blur** | `ccpd_blur` 40.5% end to end vs 98.0% for `ccpd_weather`; 119 of 389 CCPD misses (31%) | motion and focus blur erase strokes; augmentation blur is milder than CCPD's | stronger blur and down-up-sampling in augmentation; at the gantry, shorter exposure and IR flash (the real fix); per-track voting over sharper frames |
 | **Doubled characters** | `DL87JS5527` → `DL87J395527`; CCPD `A7A728` → `AA7A728` and two more with labelled corners | CTC emits a character twice when a wide glyph spans many columns with no blank between | format correction rejects impossible lengths; more wide-font plates in training; beam search with an Indian-format prior |
 | **Lookalikes** | `indian_real`: `B→8` (6), `9→3` (5); CCPD: `D→0` (11), `0→D` (8), `8→B` (8) | same shapes in plate fonts | position-aware format correction (`indian_real` 64.9% → 68.2% end to end), applied only where the format says letter or digit |
 | **Real two-row plates** | `indian_real` 0 of 3 two-row; DCL two-row 9.1% end to end vs 35.7% one-row; pasted two-row plates are 100% when the plate is given | real two-row plates are rare (120 real crops in training); their rows are often uneven or partly hidden | collect and label real two-row plates first; until then, the synthetic generator should draw uneven and partly hidden rows |
 | **Unusual plates** | yellow and green plates among the pasted-plate failures (`21BH4837LC` → `41BH4837LC`) | few such plates in real training data | the synthetic generator already draws all colours: raise their share; real data from the target site |
-| **Real Indian photos, reading** | DCL 40%, `indian_real` 74% vs 100% on pasted plates (plate given) | domain gap: real fonts, wear, dirt, glare, angles | more real labelled crops (largest single gain, run 1 → 2); the PaddleOCR fallback (§6.3); later, self-training on unlabelled gantry video with track-voted labels |
+| **Real Indian photos, reading** | DCL 40%, `indian_real` 74% vs 100% on pasted plates (plate given); run 4: 48% and 81% | domain gap: real fonts, wear, dirt, glare, angles | more real labelled crops (largest single gain, run 1 → 2); the PaddleOCR fallback (§6.3); later, self-training on unlabelled gantry video with track-voted labels |
 | **Missed plates on new sources** | DCL recall 77% (67% in run 2) vs 97–100% on the other sets; DCL misses are not exported, by licence, so they were not inspected one by one | a new camera and framing | more real Indian scenes (run 3's extra photos gave +10 points); crop around vehicle boxes for small plates; 960 px input if the Orin budget allows |
 | **Large close-up plates** | `indian_real` plates 48 px and taller are read worst: 51.6% end to end vs 83.3% at 16–23 px | close-ups are angled and partly cropped; the reader is trained on whole, upright plates | perspective augmentation with stronger angles; crop margin around the corners |
 
@@ -469,6 +502,8 @@ each, and writes one event per vehicle once it has left the picture:
 | `needs_review` | plates were read, but the rules above were not met |
 | `no_plate_read` | a large enough vehicle passed and no plate was read |
 
+The video results below were measured with run 3's reader, before run 4.
+
 **Known plates.** No public video of Indian traffic comes with its plate
 numbers, so `anpr.video.known_clip` makes one: each held-out `indian_real`
 photo with a known plate becomes a short clip with simulated approach, shake,
@@ -525,7 +560,9 @@ with the live pictures on.
 | Reader, CPU, 1 thread (ONNX Runtime) | FP32 | 5.7 ms | |
 | PaddleOCR recognizer, CPU, 1 thread | FP32 | 22.2 ms | |
 
-Run 3's numbers. Runs 1 and 2 are within 0.3 ms of them
+Run 3's numbers. Run 4's reader is the same network, so it runs at the same
+speed; its TensorRT accuracy was not measured again. Runs 1 and 2 are within 0.3
+ms of them
 ([results.md](results.md)). Run 1's TensorRT build of the reader failed:
 the installed TensorRT no longer has `BuilderFlag.FP16`. Run 2 builds a
 *strongly typed* network from an FP16 ONNX export instead (TensorRT's current
@@ -612,7 +649,8 @@ counts when every camera keeps 25 fps on average.
 | Train + evaluate + benchmark | `notebooks/train_kaggle.ipynb` on a T4 (`tools/kaggle_run.py push`) | 2–3.5 h |
 | Tests, style checks, vehicle score only | `notebooks/check_kaggle.ipynb` (`tools/kaggle_run.py push --run check`) | ~15 min |
 | Video engine, its accuracy and speed | `notebooks/video_kaggle.ipynb` (`tools/kaggle_run.py push --run video`) | ~1.5 h |
-| Result tables | `python3 tools/results_tables.py --run run1=runs/run1 --run run2=runs/run2 --run run3=runs/run3 --out docs/results.md` (from the committed logs in `runs/`) | seconds |
+| Reader retrained on misplaced corners, and the decision | `notebooks/reader_kaggle.ipynb` (`tools/kaggle_run.py push --run reader`) | ~1 h |
+| Result tables | `python3 tools/results_tables.py --run run1=runs/run1 --run run2=runs/run2 --run run3=runs/run3 --run run4=runs/run4 --out docs/results.md` (from the committed logs in `runs/`) | seconds |
 | Orin | `tools/orin_bench.sh` on the board | ~30 min |
 
 The submitted checkpoints are in `models/`; every run's logs, metrics and
