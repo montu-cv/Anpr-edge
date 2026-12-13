@@ -190,5 +190,6 @@ def main(argv: list[str] | None = None) -> int:
     save(args.out, "vehicles.csv", {**summary, "speed": speed}, rows)
     return 0
 
+
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -15,8 +15,8 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from urllib.parse import quote
 from pathlib import Path
+from urllib.parse import quote
 
 
 def call(url: str, body: bytes | None = None) -> bytes:
