@@ -19,6 +19,10 @@ docker compose up --build demo      # the first build downloads PyTorch, a few m
 
 Stop it with Ctrl+C. Use `DEMO_PORT=8080 docker compose up demo` if port 8000 is taken.
 
+Only the first build needs the internet (PyTorch and the other libraries, a few hundred MB, and the COCO
+model). After that, `--build` after a code change reuses them, and the running page
+needs no internet at all.
+
 **With Python (uses an NVIDIA GPU when there is one).** From the repository root:
 
 ```bash

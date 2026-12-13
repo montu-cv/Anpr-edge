@@ -14,12 +14,16 @@ RUN pip install --no-cache-dir torch torchvision --index-url https://download.py
     && pip uninstall -y opencv-python \
     && pip install --no-cache-dir --force-reinstall --no-deps opencv-python-headless
 
+# Downloads end here. The COCO vehicle detector is fetched before the code is copied, so
+# a rebuild after a code change needs no internet, and the page runs offline. Ultralytics'
+# usage analytics are switched off.
 WORKDIR /app
+RUN python -c "from ultralytics import YOLO, settings; settings.update({'sync': False}); \
+YOLO('yolov8n.pt')"
+
 COPY src ./src
 COPY models ./models
 COPY samples ./samples
-# Fetch the COCO vehicle detector now, so the page also works offline.
-RUN python -c "from ultralytics import YOLO; YOLO('yolov8n.pt')"
 
 USER nobody
 EXPOSE 8000
